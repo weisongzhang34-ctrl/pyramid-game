@@ -116,6 +116,7 @@ b{color:var(--gold)}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .fc{aspect-ratio:3/4;border:1.5px solid var(--gold-d);background:var(--lapis2);color:var(--sand);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 .9rem var(--f-b);padding:4px}
 .fc.up{background:var(--night);cursor:default}
+.fc .en{font:700 .72rem var(--f-n);letter-spacing:.06em;color:var(--gold);opacity:.9}
 .fc .d{font:700 1.8rem var(--f-n);color:var(--gold)}
 .fc.hit{border-color:var(--turq)}.fc.hit .d{color:var(--turq)}
 
@@ -307,7 +308,7 @@ function score(){var s=0,k;for(k in S.solved)if(S.solved[k]==='ok')s+=5;for(k in
 var DG={eye:1,scarab:2,ankh:3};
 var FIB=[1,1,2,3,5,8,13,21,34,55,89,144,233,377];
 var WAYS=[1,2,3,5,8,13,21,34,55];
-var CARDS=[['聖甲蟲','scarab',8],['安卡','ankh',1],['眼睛','eye',2],['貓',null,3],['蓮花','lotus',4],['蛇',null,5],['太陽','sun',7],['金字塔','key',9]];
+var CARDS=[['聖甲蟲','scarab',8,'SCARAB'],['安卡','ankh',1,'ANKH'],['眼睛','eye',2,'EYE'],['貓',null,3,'CAT'],['蓮花','lotus',4,'LOTUS'],['蛇',null,5,'SNAKE'],['太陽','sun',7,'SUN'],['金字塔','key',9,'PYRAMID']];
 var SYM=[['lotus','朵蓮花','蓮花',44],['coil','圈螺旋繩','螺旋繩',40],['arch','個拱形','拱形',38],['stroke','條直線','直線',34]];
 var CFG={
  low:{w0:[1,3,0,5],
@@ -416,7 +417,7 @@ var P={
    if(S.level==='low')h+='<p class="plist">101 以內的質數：'+PR+'</p>';
    if(!S.sub.wordOk)return h+'<p>解出這個英文單字：</p><div class="row">'+inp('p12','a','wide','英文單字','text')+'</div>';
    h+='<p class="fb ok" style="margin:10px 0 0">單字正確！找出它對應的圖卡，翻開看背面的數字。</p><div class="cards">';
-   CARDS.forEach(function(cd,i){var up=S.sub.flip&&S.sub.flip[i];h+='<button class="fc'+(up?' up':'')+(up&&i===c.card?' hit':'')+'" data-act="flip" data-id="'+i+'" '+(up?'disabled':'')+'>'+(up?'<span class="d">'+cd[2]+'</span><span>'+cd[0]+'</span>':(cd[1]?ic(cd[1],30):'')+'<span>'+cd[0]+'</span>')+'</button>';});
+   CARDS.forEach(function(cd,i){var up=S.sub.flip&&S.sub.flip[i];h+='<button class="fc'+(up?' up':'')+(up&&i===c.card?' hit':'')+'" data-act="flip" data-id="'+i+'" '+(up?'disabled':'')+'>'+(up?'<span class="d">'+cd[2]+'</span><span>'+cd[0]+'</span><span class="en">'+cd[3]+'</span>':(cd[1]?ic(cd[1],30):'')+'<span>'+cd[0]+'</span><span class="en">'+cd[3]+'</span>')+'</button>';});
    return h+'</div>';},
   check:function(v){return v.a.toUpperCase()===cfg().p12.word;},
   onOk:function(){S.sub.wordOk=true;S.sub.flip=S.sub.flip||{};return false;}},

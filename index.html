@@ -16,6 +16,7 @@
   color-scheme:dark;
 }
 html,body{background:var(--night)}
+[hidden]{display:none!important}
 body{
   margin:0;color:var(--sand);font:16px/1.65 var(--f-b);
   padding-block:16px 56px;
@@ -252,6 +253,20 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 @keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
 @media (max-width:420px){.cards{grid-template-columns:repeat(4,1fr)}.fc{font-size:.78rem}.slot{width:40px}}
+
+/* whiteboard */
+#wbBtn{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--gold);background:var(--lapis2);color:var(--gold);font:700 .95rem var(--f-b);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px}
+#wbBtn:focus-visible,.wb-bar button:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+#wb{position:fixed;inset:0;z-index:55;background:var(--night);display:flex;flex-direction:column}
+.wb-bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));background:var(--lapis);border-bottom:1px solid var(--line)}
+.wb-bar .ttl{font-weight:700;color:var(--gold);margin-right:auto}
+.wb-bar button{min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--night);color:var(--sand);font:700 .9rem var(--f-b);cursor:pointer}
+.wb-bar button.on{border-color:var(--gold);background:var(--lapis2)}
+.wb-bar .sw{width:40px;padding:0;position:relative}.wb-bar .sw i{position:absolute;inset:9px;border-radius:50%;background:currentColor}
+.wb-bar .x{border-color:var(--gold);color:var(--gold)}
+.wb-c{flex:1;min-height:0;position:relative;background:#101d3d}
+.wb-c.grid{background-image:linear-gradient(rgba(240,228,198,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(240,228,198,.12) 1px,transparent 1px);background-size:40px 40px}
+#wbc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 </style>
 </head>
 <body>
@@ -647,7 +662,7 @@ function render(){
  else if(S.stage==='end')h=endView();
  else if(!S.running)h=hud()+'<section class="card reward" style="margin-top:24px"><h3>休息中</h3><p class="note">計時已暫停。準備好了就繼續。</p><button class="btn" data-act="pause">繼續探險</button></section>';
  else h=hud()+gateView(S.stage);
- $('#app').innerHTML=h;
+ $('#app').innerHTML=h;wbSync();
  for(var k in keep){var e=document.getElementById(k);if(e&&e.type!=='radio')e.value=keep[k];}
  if(act){var a=document.getElementById(act);if(a&&a.matches('input[type=text],input[inputmode]'))a.focus();}
  save();
@@ -679,6 +694,50 @@ function stageClear(st){sfx('clear');
  cele.hidden=false;clearTimeout(ct);ct=setTimeout(hideCele,4200);
 }
 function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==='ok'){if(id==='w0')stageClear('warm');else celebrate('答對了！','+5 分');}}
+
+
+/* ---------- whiteboard ---------- */
+var WB={strokes:{},grid:false,color:'#F0E4C6',w:3,eraser:false,drawing:null},wbEl=null,wbCv=null,wbCx=null;
+var WBC=[['#F0E4C6','白色'],['#E3B455','金色'],['#55C7B9','青綠'],['#EE8274','紅色'],['#8FB4FF','藍色']];
+var wbBtn=document.createElement('button');wbBtn.id='wbBtn';wbBtn.type='button';wbBtn.hidden=true;wbBtn.innerHTML='<span aria-hidden="true">✎</span>小白板';document.body.appendChild(wbBtn);
+function wbSync(){wbBtn.hidden=STAGES.indexOf(S.stage)<0;if(wbBtn.hidden&&wbEl&&!wbEl.hidden)wbClose();}
+function wbList(){return WB.strokes[S.stage]||(WB.strokes[S.stage]=[]);}
+function wbBuild(){
+ wbEl=document.createElement('div');wbEl.id='wb';wbEl.hidden=true;wbEl.setAttribute('role','dialog');wbEl.setAttribute('aria-label','小白板');
+ wbEl.innerHTML='<div class="wb-bar"><span class="ttl" id="wbTtl"></span>'+WBC.map(function(c,i){return '<button type="button" class="sw" data-c="'+i+'" aria-label="'+c[1]+'" style="color:'+c[0]+'"><i></i></button>';}).join('')+'<button type="button" data-t="thin">細</button><button type="button" data-t="thick">粗</button><button type="button" data-t="eraser">橡皮擦</button><button type="button" data-t="grid">格線</button><button type="button" data-t="undo">復原</button><button type="button" data-t="clear">清除</button><button type="button" class="x" data-t="close">關閉</button></div><div class="wb-c" id="wbArea"><canvas id="wbc"></canvas></div>';
+ document.body.appendChild(wbEl);
+ wbCv=document.getElementById('wbc');wbCx=wbCv.getContext('2d');
+ wbEl.querySelector('.wb-bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c!==undefined){WB.color=WBC[+b.dataset.c][0];WB.eraser=false;}
+  else{var t=b.dataset.t;
+   if(t==='thin')WB.w=3;else if(t==='thick')WB.w=7;else if(t==='eraser')WB.eraser=!WB.eraser;
+   else if(t==='grid')WB.grid=!WB.grid;
+   else if(t==='undo'){wbList().pop();wbDraw();}
+   else if(t==='clear'){WB.strokes[S.stage]=[];wbDraw();}
+   else if(t==='close'){wbClose();return;}}
+  wbMark();});
+ wbCv.addEventListener('pointerdown',function(e){if(e.button>0)return;e.preventDefault();try{wbCv.setPointerCapture(e.pointerId);}catch(x){}
+  var r=wbCv.getBoundingClientRect();WB.drawing={c:WB.color,w:WB.eraser?22:WB.w,e:WB.eraser,p:[[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]]};wbList().push(WB.drawing);wbSeg(WB.drawing,0);});
+ wbCv.addEventListener('pointermove',function(e){var d=WB.drawing;if(!d)return;e.preventDefault();var r=wbCv.getBoundingClientRect();d.p.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);wbSeg(d,d.p.length-2);});
+ function end(){WB.drawing=null;}
+ wbCv.addEventListener('pointerup',end);wbCv.addEventListener('pointercancel',end);
+ window.addEventListener('resize',function(){if(!wbEl.hidden){wbFit();wbDraw();}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&wbEl&&!wbEl.hidden)wbClose();});
+}
+function wbMark(){
+ wbEl.querySelectorAll('[data-c]').forEach(function(b){b.classList.toggle('on',!WB.eraser&&WBC[+b.dataset.c][0]===WB.color);});
+ wbEl.querySelector('[data-t="thin"]').classList.toggle('on',WB.w===3);wbEl.querySelector('[data-t="thick"]').classList.toggle('on',WB.w===7);
+ wbEl.querySelector('[data-t="eraser"]').classList.toggle('on',WB.eraser);wbEl.querySelector('[data-t="grid"]').classList.toggle('on',WB.grid);
+ document.getElementById('wbArea').classList.toggle('grid',WB.grid);
+}
+function wbFit(){var r=wbCv.getBoundingClientRect(),d=window.devicePixelRatio||1;wbCv.width=Math.round(r.width*d);wbCv.height=Math.round(r.height*d);wbCx.setTransform(d,0,0,d,0,0);}
+function wbSeg(st,i){var r=wbCv.getBoundingClientRect(),a=st.p[i],b=st.p[i+1]||st.p[i];
+ wbCx.save();wbCx.globalCompositeOperation=st.e?'destination-out':'source-over';wbCx.strokeStyle=st.c;wbCx.fillStyle=st.c;wbCx.lineWidth=st.w;wbCx.lineCap='round';wbCx.lineJoin='round';
+ wbCx.beginPath();wbCx.moveTo(a[0]*r.width,a[1]*r.height);wbCx.lineTo(b[0]*r.width,b[1]*r.height);wbCx.stroke();wbCx.restore();}
+function wbDraw(){var r=wbCv.getBoundingClientRect();wbCx.clearRect(0,0,r.width,r.height);wbList().forEach(function(st){for(var i=0;i<Math.max(1,st.p.length-1);i++)wbSeg(st,i);});}
+function wbOpen(){if(!wbEl)wbBuild();document.getElementById('wbTtl').textContent='小白板・'+STEPLBL[S.stage];wbEl.hidden=false;wbMark();wbFit();wbDraw();wbBtn.hidden=true;}
+function wbClose(){wbEl.hidden=true;WB.drawing=null;wbSync();}
+wbBtn.addEventListener('click',wbOpen);
 
 /* ---------- actions ---------- */
 var ht=0;

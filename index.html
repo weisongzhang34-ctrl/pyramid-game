@@ -381,7 +381,7 @@ function idea22(){
  return h+'</div>';
 }
 function idea23(){
- return '<div class="idea"><b>想法：</b>先從少的台階算起。1 級只有 1 種走法。2 級有 2 種：1+1，或一次跨 2。3 級有 3 種：1+1+1、1+2、2+1。走到某一級前的最後一步，不是從前 1 級來，就是從前 2 級來。想想看，4 級可以怎麼從前面的結果算出來？</div>';
+ return '<div class="idea"><b>想法：</b>先從短的走廊算起。長 1 格只能直放 1 塊，只有 1 種。長 2 格有 2 種：兩塊直放，或兩塊橫放疊在一起。長 3 格有 3 種。再看最左邊的石磚：如果直放，右邊還剩長 n−1 格；如果橫放，它一定和另一塊疊在一起，右邊還剩長 n−2 格。想想看，長 4 格可以怎麼從前面的結果算出來？</div>';
 }
 function p11info(){var N=cfg().p11.N,pr=primesTo(N),big=0,i;pr.forEach(function(q){if(q*q<=N)big=q;});return {N:N,pr:pr,tw:twins(N),big:big,nx:pr[pr.indexOf(big)+1]};}
 function exp11(){
@@ -442,12 +442,12 @@ var P={
    if(S.level==='low')t='<div style="overflow-x:auto"><table class="tbl"><tr><th>月份</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>總共幾對</th><td>1</td><td>1</td><td>2</td><td>？</td><td>？</td><td>？</td><td>？</td></tr></table></div>';
    return '<p>第 1 個月有 1 對剛出生的小兔子。小兔子要滿 1 個月才長大，長大後的下個月起，每個月生 1 對小兔子，新生的又要等一個月才長大。兔子不會死亡。第 '+m+' 個月共有幾對兔子？</p>'+idea22()+t+'<div class="row">'+inp('p22','a','','幾對')+'</div>';},
   check:function(v){return v.a===''+cfg().p22.ans;}},
- p23:{title:'金字塔階梯',min:13,req:'LA',
-  done:function(){var c=cfg().p23;return c.k+' 級台階有 '+c.ans+' 種走法';},
-  explain:function(){var c=cfg().p23,j,st=[];for(j=4;j<=c.k;j++)st.push(j+' 級 '+WAYS[j-3]+' + '+WAYS[j-2]+' = '+WAYS[j-1]+' 種');
-   return '<ol class="expl"><li><b>先算少的：</b>1 級有 1 種，2 級有 2 種，3 級有 3 種（1+1+1、1+2、2+1）。</li><li><b>找規律：</b>走到第 n 級的最後一步，不是從第 n−1 級跨 1 級來，就是從第 n−2 級跨 2 級來。所以第 n 級的走法 = 前一級的走法 + 前兩級的走法。</li><li><b>往上算：</b>'+st.join('，')+'。</li><li><b>答案：</b>'+c.k+' 級共 <b>'+c.ans+'</b> 種。這串 '+WAYS.slice(0,c.k).join('、')+' 正是斐波那契數。</li></ol>';},
-  hints:function(){return ['先算出只有 1 級、2 級、3 級時各有幾種。','走到第 n 級的最後一步，不是從第 n−1 級來，就是從第 n−2 級來。','所以第 n 級的走法等於前兩級的走法相加。'];},
-  body:function(){return '<p>金字塔入口有 '+cfg().p23.k+' 級台階。每一步可以跨 1 級或 2 級，從地面走到最上面，一共有幾種不同的走法？</p>'+idea23()+'<div class="row">'+inp('p23','a','','幾種')+'</div>';},
+ p23:{title:'神殿地板',min:13,req:'LA',
+  done:function(){var c=cfg().p23;return '長 '+c.k+' 格的走廊有 '+c.ans+' 種鋪法';},
+  explain:function(){var c=cfg().p23,j,st=[];for(j=4;j<=c.k;j++)st.push('長 '+j+' 格 '+WAYS[j-3]+' + '+WAYS[j-2]+' = '+WAYS[j-1]+' 種');
+   return '<ol class="expl"><li><b>先算少的：</b>長 1 格有 1 種（直放 1 塊），長 2 格有 2 種（兩塊直放，或兩塊橫放），長 3 格有 3 種（直直直、直橫橫、橫橫直）。</li><li><b>找規律：</b>看最左邊的石磚。如果是直放，右邊剩長 n−1 格；如果是橫放，一定有另一塊橫放在它旁邊疊成一組，右邊剩長 n−2 格。所以長 n 格的鋪法 = 長 n−1 格的鋪法 + 長 n−2 格的鋪法。</li><li><b>往上算：</b>'+st.join('，')+'。</li><li><b>答案：</b>長 '+c.k+' 格共 <b>'+c.ans+'</b> 種。這串 '+WAYS.slice(0,c.k).join('、')+' 正是斐波那契數。</li></ol>';},
+  hints:function(){return ['先算出走廊長 1 格、2 格、3 格時各有幾種鋪法。','看最左邊的石磚：直放的話右邊剩 n−1 格，橫放的話（兩塊疊在一起）右邊剩 n−2 格。','所以長 n 格的鋪法，等於長 n−1 格與長 n−2 格的鋪法相加。'];},
+  body:function(){return '<p>神殿的走廊寬 2 格、長 '+cfg().p23.k+' 格。要用「長 2 格、寬 1 格」的長方形石磚鋪滿，石磚可以直放或橫放，不能重疊，也不能留空。一共有幾種不同的鋪法？</p>'+idea23()+'<div class="row">'+inp('p23','a','','幾種')+'</div>';},
   check:function(v){return v.a===''+cfg().p23.ans;}},
  p31:{title:'壁畫的節奏',min:10,
   done:function(){var c=cfg().p31;return '第 '+c.pos+' 個是'+NM[c.ans]+'，數字 '+DG[c.ans];},
@@ -630,7 +630,7 @@ function endView(){
  return '<div class="hero"><p class="sub">任務完成</p><h1>第一道金字塔鑰匙</h1></div><section class="card reward"><div class="rbig" style="width:110px;height:110px">'+ic('key',70)+'</div><h3>'+esc(S.team||'探險隊')+'，你們做到了</h3>'+
  '<div class="stats"><div class="stat"><b>'+t+'</b><span>用時</span></div><div class="stat"><b>'+score()+'</b><span>分數</span></div><div class="stat"><b>'+hintsUsed()+'</b><span>提示券</span></div><div class="stat"><b>'+(LOW()?'—':b+'/5')+'</b><span>加分題</span></div></div>'+
  '<p class="note">把下面的回報給關主：</p><textarea class="rep" id="rep" readonly>'+esc(rep)+'</textarea><div class="row" style="justify-content:center"><button class="btn" data-act="copy">複製回報</button></div><div class="fb" id="cpfb" role="status"></div></section>'+
- '<section class="card"><h3>三關背後的數學</h3><ul class="recap"><li>質數與質因數：用刪去法找質數，並用質數做密碼與拆數。</li><li>斐波那契數列：每一項等於前兩項相加，出現在兔子與階梯問題裡。</li><li>規律與平方數：圖形會重複，連續奇數相加會得到平方數。</li></ul></section>'+
+ '<section class="card"><h3>三關背後的數學</h3><ul class="recap"><li>質數與質因數：用刪去法找質數，並用質數做密碼與拆數。</li><li>斐波那契數列：每一項等於前兩項相加，出現在兔子與鋪地板問題裡。</li><li>規律與平方數：圖形會重複，連續奇數相加會得到平方數。</li></ul></section>'+
  '<div class="row" style="justify-content:center"><button class="btn ghost" data-act="restart">'+(S.confirmR?'確定重來？再按一次':'重新開始')+'</button></div>';
 }
 function hud(){

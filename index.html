@@ -294,7 +294,7 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 .box-card .eb{font:700 .85rem var(--f-b);letter-spacing:.2em;color:var(--turq);margin:14px 0 0;animation:fadeup .5s .2s both}
 .box-card .big{font:900 1.7rem var(--f-d);color:var(--gold);margin:4px 0 0;animation:fadeup .5s .3s both}
 .box-card .sub{color:var(--sand);margin:6px 0 0;font-size:.98rem;animation:fadeup .5s 2.1s both}
-.box-card .tap{font-size:.8rem;color:var(--mute);margin:12px 0 0;animation:fadeup .5s 2.6s both}
+.box-card .tap{font-size:.8rem;color:var(--mute);margin:12px 0 0;animation:fadeup .5s 2.2s both}
 .bx{opacity:0;animation:bxdrop .7s cubic-bezier(.3,1.4,.5,1) forwards}
 .bx.a{animation-delay:.4s}.bx.b{animation-delay:1s}
 .bx-body{fill:var(--lapis2);stroke:var(--gold-d);stroke-width:3}
@@ -785,7 +785,7 @@ function chestSVG(cls,x,tag,lbl,dot){
 }
 function showBoxIntro(){
  sfx('unlock');
- cele.innerHTML='<div class="cele-card box-card"><svg viewBox="0 0 300 185" aria-hidden="true"><circle class="bx-ring" cx="80" cy="100" r="62"/>'+chestSVG('a',30,'1','箱 A')+chestSVG('b',170,'2','箱 B')+'<path class="bx-arrow" d="M138 100Q150 84 162 100"/><path class="bx-ah" d="M168 101L158 96L158 106Z"/><text class="bx-then" x="150" y="76">接著</text></svg><p class="eb">TWO CHESTS</p><p class="big">兩個箱子等你解鎖</p><p class="sub">先用 2-1 的答案打開箱 A，<br>再用 2-2、2-3 的答案打開箱 B。</p><p class="tap">點一下開始</p></div>';
+ cele.innerHTML='<div class="cele-card box-card"><svg viewBox="0 0 300 185" aria-hidden="true"><circle class="bx-ring" cx="80" cy="100" r="62"/>'+chestSVG('a',30,'1','箱 A')+chestSVG('b',170,'2','箱 B')+'<path class="bx-arrow" d="M138 100Q150 84 162 100"/><path class="bx-ah" d="M168 101L158 96L158 106Z"/><text class="bx-then" x="150" y="76">接著</text></svg><p class="eb">TWO CHESTS</p><p class="big">兩個箱子等你解鎖</p><p class="tap">點一下開始</p></div>';
  cele.hidden=false;clearTimeout(ct);ct=setTimeout(hideCele,9000);
 }
 function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==='ok'){if(id==='w0')stageClear('warm');else celebrate('答對了！','+5 分');}}

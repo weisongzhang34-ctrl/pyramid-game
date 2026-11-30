@@ -322,6 +322,11 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 .eq-c{background:var(--night);border:1px solid var(--line);border-radius:8px;padding:6px 3px;font:700 .86rem/1.5 var(--f-n);text-align:center;overflow-wrap:anywhere}
 .eq-c.hit{border-color:var(--turq)}
 .eq-c b{color:var(--gold)}
+
+.ladder{display:grid;gap:6px;margin:12px 0}
+.lr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-left:calc(var(--i)*6%);background:var(--night);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:6px 14px;font:700 1rem var(--f-n)}
+.lr b{color:var(--gold);font-size:1.15rem}
+.lr.q{border-style:dashed;border-left-style:solid;border-left-color:var(--turq)}.lr.q b{color:var(--turq)}
 </style>
 </head>
 <body>
@@ -582,7 +587,7 @@ var P={
   explain:function(){var c=cfg().p51,v=1,k=0,st=['加倍 0 次：1'];while(v<=c.lim){v*=2;k++;st.push('加倍 '+k+' 次：'+v);}
    return '<ol class="expl"><li><b>一個一個加倍：</b>'+st.join('；')+'。</li><li><b>看哪一次第一次超過 '+c.lim+'：</b>加倍 '+k+' 次得到 '+v+'。</li><li><b>答案：</b><b>'+k+'</b> 次。</li></ol>';},
   hints:function(){var c=cfg().p51;return ['1 加倍 1 次是 2，再加倍 1 次是 4。','一個一個列出來：1、2、4、8……','列到超過 '+c.lim+' 為止，數一數加倍了幾次。'];},
-  body:function(){var c=cfg().p51;return '<p>莎草紙上寫著：從 1 開始，每次都<b>加倍</b>：1、2、4、8……（1 加倍 1 次是 2）。加倍幾次之後，數字會<b>第一次超過 '+c.lim+'</b>？</p><div class="row">'+inp('p51','a','','幾次')+'</div>';},
+  body:function(){var c=cfg().p51;return '<p>莎草紙上寫著：從 1 開始，每次都<b>加倍</b>。加倍幾次之後，數字會<b>第一次超過 '+c.lim+'</b>？</p>'+ladder()+'<div class="row">'+inp('p51','a','','幾次')+'</div>';},
   check:function(v){return v.a===''+cfg().p51.ans;}},
  p52:{title:'拆成 2 的次方',min:8,
   done:function(){var c=cfg().p52;return c.n+' 要用 '+c.ans+' 個 2 的次方，得到數字 '+c.ans;},
@@ -794,6 +799,12 @@ function showBoxIntro(){
  sfx('unlock');
  cele.innerHTML='<div class="cele-card box-card"><svg viewBox="0 0 300 185" aria-hidden="true"><circle class="bx-ring" cx="80" cy="100" r="62"/>'+chestSVG('a',30,'1','箱 A')+chestSVG('b',170,'2','箱 B')+'<path class="bx-arrow" d="M138 100Q150 84 162 100"/><path class="bx-ah" d="M168 101L158 96L158 106Z"/><text class="bx-then" x="150" y="76">接著</text></svg><p class="eb">TWO CHESTS</p><p class="big">兩個箱子等你解鎖</p><p class="tap">點一下開始</p></div>';
  cele.hidden=false;clearTimeout(ct);ct=setTimeout(hideCele,9000);
+}
+function ladder(){
+ var v=1,h='<div class="ladder" aria-label="加倍的階梯">',i;
+ h+='<div class="lr" style="--i:0"><span>從</span><b>1</b><span>開始</span></div>';
+ for(i=1;i<=6;i++){v*=2;h+='<div class="lr'+(i>3?' q':'')+'" style="--i:'+i+'"><span>加倍 '+i+' 次是</span><b>'+(i>3?'？':v)+'</b></div>';}
+ return h+'</div>';
 }
 function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==='ok'){if(id==='w0')stageClear('warm');else celebrate('答對了！','+5 分');}}
 

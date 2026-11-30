@@ -327,6 +327,19 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 .lr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-left:calc(var(--i)*6%);background:var(--night);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:6px 14px;font:700 1rem var(--f-n)}
 .lr b{color:var(--gold);font-size:1.15rem}
 .lr.q{border-style:dashed;border-left-style:solid;border-left-color:var(--turq)}.lr.q b{color:var(--turq)}
+
+/* demo tools */
+#demoBtn{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:62;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--turq);background:var(--lapis2);color:var(--turq);font:700 .95rem var(--f-b);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#demo{position:fixed;left:0;right:0;bottom:0;z-index:63;max-height:78vh;overflow:auto;background:var(--lapis);border-top:2px solid var(--turq);border-radius:16px 16px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+#demo .dm-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#demo .dm-h b{color:var(--turq);font:900 1.1rem var(--f-d)}
+#demo .dm-s{margin:12px 0 6px;color:var(--mute);font-size:.85rem;letter-spacing:.1em}
+#demo .dm-r{display:flex;flex-wrap:wrap;gap:6px}
+#demo button{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--night);color:var(--sand);font:700 .9rem var(--f-b);cursor:pointer}
+#demo button.on{border-color:var(--gold);background:var(--lapis2);color:var(--gold)}
+#demo ul{margin:0;padding-left:1.1em;color:var(--sand);line-height:1.7;font-size:.92rem}
+#demo ul b{color:var(--gold)}
+#demo button:focus-visible,#demoBtn:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -356,6 +369,7 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 (function(){
 'use strict';
 var KEY='pyramid-mystery-v4';
+var DEMO=(location.hash==='#demo')||window.__DEMO===true;
 var LEVELS={low:{name:'低年級',tickets:5,d:'數字較小，提供質數表與較多線索'},mid:{name:'中年級',tickets:3,d:'標準難度'},high:{name:'高年級',tickets:2,d:'數字較大，提示券與輔助較少'}};
 var PR='2、3、5、7、11、13、17、19、23、29、31、37、41、43、47、53、59、61、67、71、73、79、83、89、97、101';
 var FR={sun:{name:'太陽碎片',ic:'sun',num:17},river:{name:'尼羅河碎片',ic:'wave',num:34},star:{name:'星辰碎片',ic:'star'},obelisk:{name:'方尖碑碎片',ic:'obelisk'},scroll:{name:'莎草紙碎片',ic:'scroll'}};
@@ -365,8 +379,8 @@ var STEPLBL={warm:'暖身',g1:'關卡一',g2:'關卡二',g3:'關卡三',g4:'關�
 
 function fresh(){return {v:1,team:'',level:'mid',stage:'intro',solved:{},bonus:{},hint:{},pharaoh:null,sub:{},grid:{},cells:null,placed:[null,null,null,null,null],sel:null,elapsed:0,running:false,opened:{},frags:{},confirmP:null,confirmR:false};}
 function load(){try{var r=localStorage.getItem(KEY);if(!r)return null;var o=JSON.parse(r);if(!o||o.v!==1)return null;o.running=false;o.confirmH=false;return o;}catch(e){return null;}}
-var S=load()||fresh();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=(DEMO?null:load())||fresh();
+function save(){if(DEMO)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(s,r){return (r||document).querySelector(s);}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function norm(t){return String(t||'').replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248);}).replace(/[\s,，、]/g,'');}
@@ -803,7 +817,8 @@ function showBoxIntro(){
 function ladder(){
  var v=1,h='<div class="ladder" aria-label="加倍的階梯">',i;
  h+='<div class="lr" style="--i:0"><span>從</span><b>1</b><span>開始</span></div>';
- for(i=1;i<=6;i++){v*=2;h+='<div class="lr'+(i>3?' q':'')+'" style="--i:'+i+'"><span>加倍 '+i+' 次是</span><b>'+(i>3?'？':v)+'</b></div>';}
+ var nrow=LOW()?4:6;
+ for(i=1;i<=nrow;i++){v*=2;h+='<div class="lr'+(i>3?' q':'')+'" style="--i:'+i+'"><span>加倍 '+i+' 次是</span><b>'+(i>3?'？':v)+'</b></div>';}
  return h+'</div>';
 }
 function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==='ok'){if(id==='w0')stageClear('warm');else celebrate('答對了！','+5 分');}}
@@ -851,6 +866,41 @@ function wbDraw(){var r=wbCv.getBoundingClientRect();wbCx.clearRect(0,0,r.width,
 function wbOpen(){if(!wbEl)wbBuild();document.getElementById('wbTtl').textContent='小白板・'+STEPLBL[S.stage];wbEl.hidden=false;wbMark();wbFit();wbDraw();wbBtn.hidden=true;}
 function wbClose(){wbEl.hidden=true;WB.drawing=null;wbSync();}
 wbBtn.addEventListener('click',wbOpen);
+
+
+/* ---------- demo mode ---------- */
+var DM_ORDER=['warm','g1','g2','g3','g4','g5','final'],demoEl=null,demoBtn=null;
+function demoJump(stage,level){
+ var m=S.mute,idx=DM_ORDER.indexOf(stage);
+ clearTimeout(ct);hideCele();var op=document.getElementById('open');if(op&&op.parentNode)op.parentNode.removeChild(op);
+ S=fresh();S.level=level;S.team='試玩';S.stage=stage;S.mute=m;S.running=stage!=='intro';last=Date.now();S.seen2=idx>2;
+ DM_ORDER.slice(0,Math.max(idx,0)).forEach(function(g){var G=GATES[g];G.puz.forEach(function(id){S.solved[id]='ok';});G.locks.forEach(function(l){S.opened[l]=true;var f=LOCKS[l].frag;if(f)S.frags[f]=true;});});
+ render();window.scrollTo(0,0);
+}
+function demoPanel(){
+ var lv=[['low','低年級'],['mid','中年級'],['high','高年級']],st=[['intro','主頁']].concat(DM_ORDER.map(function(k){return [k,STEPLBL[k]];}));
+ var h='<div class="dm-h"><b>試玩工具</b><button type="button" data-d="close">關閉</button></div><p class="dm-s">難度（切換會重新開始這一關）</p><div class="dm-r">';
+ lv.forEach(function(x){h+='<button type="button" data-d="lv" data-v="'+x[0]+'"'+(S.level===x[0]?' class="on"':'')+'>'+x[1]+'</button>';});
+ h+='</div><p class="dm-s">跳到關卡（前面的關卡會自動算完成）</p><div class="dm-r">';
+ st.forEach(function(x){h+='<button type="button" data-d="st" data-v="'+x[0]+'"'+(S.stage===x[0]?' class="on"':'')+'>'+x[1]+'</button>';});
+ h+='</div>';
+ var G=GATES[S.stage];
+ if(G){h+='<p class="dm-s">本關答案</p><ul>';
+  G.puz.forEach(function(id){var t='';try{t=dyn(P[id].done);}catch(e){}h+='<li><b>'+esc(P[id].title)+'</b>：'+esc(t)+'</li>';});
+  G.locks.forEach(function(l){var L=lock(l);h+='<li><b>'+esc(L.name)+'</b>：'+esc(L.code)+'</li>';});
+  h+='</ul>';}
+ demoEl.innerHTML=h;
+}
+function demoInit(){
+ demoBtn=document.createElement('button');demoBtn.id='demoBtn';demoBtn.type='button';demoBtn.textContent='試玩版 ⚙';document.body.appendChild(demoBtn);
+ demoEl=document.createElement('div');demoEl.id='demo';demoEl.hidden=true;demoEl.setAttribute('role','dialog');demoEl.setAttribute('aria-label','試玩工具');document.body.appendChild(demoEl);
+ demoBtn.addEventListener('click',function(){if(demoEl.hidden){demoPanel();demoEl.hidden=false;}else demoEl.hidden=true;});
+ demoEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset.d;
+  if(d==='close'){demoEl.hidden=true;return;}
+  if(d==='lv'){demoJump(S.stage==='intro'?'intro':S.stage,b.dataset.v);demoPanel();return;}
+  if(d==='st'){demoJump(b.dataset.v,S.level);demoPanel();demoEl.hidden=true;}});
+}
+if(DEMO)demoInit();
 
 /* ---------- actions ---------- */
 var ht=0;

@@ -440,7 +440,7 @@ var CFG={
   p33:{sol:['scarab','ankh','eye','eye','scarab','ankh','ankh','eye','scarab'],clues:{0:'scarab',1:'ankh',3:'eye',5:'ankh',7:'eye'},
    hints:['第 3 列中間是眼睛，所以第 3 列的另外兩格是聖甲蟲和安卡。','第 3 行（最右邊那一行）已經有安卡，所以右下角不能是安卡。','右下角只剩聖甲蟲一種選擇。']},
   p41:{N:12,ans:6},p42:{a:8,b:12,ans:4},p43:{a:4,b:6,ans:12},
-  p51:{lim:50,ans:6},p52:{n:9,ans:2},p53:{x:3,y:5,ans:15},
+  p51:{lim:50,ans:6},p52:{n:9,ans:2},p53:{x:3,y:5,ans:6},
   pf:{sun:11,river:21,star:25,obelisk:12,scroll:32}},
  mid:{w0:[1,4,0,7],
   p11:{N:50,ans:6},
@@ -454,7 +454,7 @@ var CFG={
   p33:{sol:['eye','scarab','ankh','ankh','eye','scarab','scarab','ankh','eye'],clues:{0:'eye',5:'scarab',7:'ankh'},
    hints:['先看第 3 列：已有安卡，另外兩個是眼睛與聖甲蟲。','第 1 行已經有眼睛，所以第 3 列第 1 行不能是眼睛。','第 3 列第 1 行確定後，右下角就只剩一種選擇。']},
   p41:{N:24,ans:8},p42:{a:18,b:30,ans:6},p43:{a:6,b:8,ans:24},
-  p51:{lim:100,ans:7},p52:{n:13,ans:3},p53:{x:7,y:6,ans:42},
+  p51:{lim:100,ans:7},p52:{n:13,ans:3},p53:{x:7,y:6,ans:63},
   pf:{sun:17,river:34,star:49,obelisk:18,scroll:32}},
  high:{w0:[2,0,5,8],
   p11:{N:100,ans:8},
@@ -468,7 +468,7 @@ var CFG={
   p33:{sol:['ankh','eye','scarab','scarab','ankh','eye','eye','scarab','ankh'],clues:{0:'ankh',5:'eye'},
    hints:['先看第 1 列：左上角是安卡，而第 3 行已經有眼睛（第 2 列最右邊），所以第 1 列最右邊不能是眼睛。','這樣第 1 列就能填滿：安卡、眼睛、聖甲蟲。','接著一列一列往下推，右下角就只剩一種選擇。']},
   p41:{N:36,ans:9},p42:{a:45,b:63,ans:9},p43:{a:9,b:12,ans:36},
-  p51:{lim:200,ans:8},p52:{n:27,ans:4},p53:{x:11,y:9,ans:99},
+  p51:{lim:200,ans:8},p52:{n:27,ans:4},p53:{x:11,y:9,ans:66},
   pf:{sun:29,river:55,star:81,obelisk:30,scroll:128}}
 };
 function cfg(){return CFG[S.level]||CFG.mid;}
@@ -476,6 +476,8 @@ function frn(k){return cfg().pf[k];}
 function pyrRows(){var f=cfg().pf,rows=[[f.sun,f.river,f.star,f.obelisk,f.scroll]],i,j,p,n;for(i=1;i<5;i++){p=rows[i-1];n=[];for(j=0;j+1<p.length;j++)n.push(p[j]+p[j+1]);rows.push(n);}return rows;}
 function topOf(){return pyrRows()[4][0];}
 function factorsOf(n){var r=[],i;for(i=1;i<=n;i++){if(n%i===0)r.push(i);}return r;}
+function PS(c){var r=[],q=1;var m=S.level==='low'?4:8;while(q<=m){r.push(q);q*=2;}return r;}
+function unused(c){var b=bitsOf(c.y);return PS(c).filter(function(p){return b.indexOf(p)<0;});}
 function bitsOf(n){var r=[],q=1;while(q*2<=n)q*=2;while(q>=1){if(n>=q){r.push(q);n-=q;}q=q/2;}return r;}
 function primesTo(N){var a=[],i,j,ok;for(i=2;i<=N;i++){ok=true;for(j=2;j*j<=i;j++){if(i%j===0){ok=false;break;}}if(ok)a.push(i);}return a;}
 function twins(N){var p=primesTo(N),t=[],i;for(i=0;i+1<p.length;i++){if(p[i+1]-p[i]===2)t.push([p[i],p[i+1]]);}return t;}
@@ -640,15 +642,14 @@ var P={
    if(S.level!=='high')ch='<div class="fibrow">'+[1,2,4,8,16,32].map(function(x){return '<span class="fchip">'+x+'</span>';}).join('<span class="fsep">、</span>')+'</div>';
    return '<p>把 <b>'+n+'</b> 寫成「不重複的 2 的次方」相加。可以用的數有 1、2、4、8、16、32……每個最多用一次。一共用了幾個數？</p>'+ch+'<div class="row">'+inp('p52','a','','幾個')+'</div>';},
   check:function(v){return v.a===''+cfg().p52.ans;}},
- p53:{title:'書記官的乘法',min:9,
-  done:function(){var c=cfg().p53;return c.x+' × '+c.y+' = '+c.ans+'，得到數字 '+c.ans;},
-  explain:function(){var c=cfg().p53,bs=bitsOf(c.y).reverse(),mx=bs[bs.length-1],dl=[],p,parts=[];
-   for(p=1;p<=mx;p*=2)dl.push(p+' 倍 = '+(c.x*p));bs.forEach(function(b){parts.push(c.x*b);});
-   return '<ol class="expl"><li><b>拆開 '+c.y+'：</b>'+c.y+' = '+bs.join(' + ')+'。</li><li><b>把 '+c.x+' 加倍：</b>'+dl.join('，')+'。</li><li><b>取出對應的倍數相加：</b>'+parts.join(' + ')+' = <b>'+c.ans+'</b>。</li></ol>';},
-  hints:function(){var c=cfg().p53;return ['先把 '+c.y+' 拆成不重複的 2 的次方相加。','把 '+c.x+' 一直加倍：'+c.x+'、'+(c.x*2)+'、'+(c.x*4)+'……','只取出和拆法對應的那幾個倍數，加起來。'];},
-  body:function(){var c=cfg().p53,t='',ps=S.level==='low'?[1,2,4]:[1,2,4,8];
+ p53:{title:'書記官沒用到的格子',min:9,
+  done:function(){var c=cfg().p53,u=unused(c);return c.x+' × '+c.y+' 沒用到的格子是 '+u.map(function(p){return p+' 倍（'+(c.x*p)+'）';}).join('、')+'，加起來得到數字 '+c.ans;},
+  explain:function(){var c=cfg().p53,bs=bitsOf(c.y).reverse(),u=unused(c);
+   return '<ol class="expl"><li><b>拆開 '+c.y+'：</b>'+c.y+' = '+bs.join(' + ')+'，所以要用到 '+bs.join('、')+' 倍。</li><li><b>找沒用到的倍數：</b>'+u.join('、')+' 倍。</li><li><b>把這些格子的數字相加：</b>'+u.map(function(p){return c.x*p;}).join(' + ')+' = <b>'+c.ans+'</b>。</li></ol>';},
+  hints:function(){var c=cfg().p53;return ['先把 '+c.y+' 拆成不重複的 2 的次方相加。','拆出來的那幾個倍數，就是書記官用到的格子。','表上的倍數是 '+PS(c).join('、')+'。把沒被用到的那幾格，數字加起來。'];},
+  body:function(){var c=cfg().p53,t='',ps=PS(c);
    if(S.level!=='high')t='<div style="overflow-x:auto"><table class="tbl"><tr><th>倍數</th>'+ps.map(function(p){return '<td>'+p+' 倍</td>';}).join('')+'</tr><tr><th>'+c.x+' 的幾倍</th>'+ps.map(function(p){return '<td>'+(c.x*p)+'</td>';}).join('')+'</tr></table></div>';
-   return '<p>請用古埃及的加倍法，算出 <b>'+c.x+' × '+c.y+'</b>。把 '+c.y+' 拆成 2 的次方相加，再把 '+c.x+' 加倍。</p>'+t+'<div class="row">'+inp('p53','a','','答案')+'</div>';},
+   return '<p>書記官用加倍法算 <b>'+c.x+' × '+c.y+'</b>，只會從倍數表（'+ps.join('、')+' 倍'+(S.level==='high'?'，要自己把 '+c.x+' 加倍寫出來':'')+'）挑幾格相加。<b>沒被他挑中的格子</b>，上面的數字加起來是多少？</p>'+t+'<div class="row">'+inp('p53','a','','答案')+'</div>';},
   check:function(v){return v.a===''+cfg().p53.ans;}},
  pf:{title:'加法金字塔',min:15,
   done:function(){return '頂端是 '+topOf();},

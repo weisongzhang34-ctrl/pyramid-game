@@ -462,7 +462,7 @@ var P={
   body:function(){var s=cfg().p21.seq,h='';s.forEach(function(x,i){h+=(i?'、':'')+((x==='a'||x==='b')?inp('p21',x,'','?'):x);});
    return '<p>石階上刻著一串數字，有兩格被磨掉了。找出空格，依序接成箱 A 的密碼。</p><div class="seq">'+h+'</div>';},
   check:function(v){var c=cfg().p21;return v.a===''+c.a&&v.b===''+c.b;}},
- p22:{title:'兔子問題',min:12,req:'LA',
+ p22:{title:'兔子問題',min:12,
   done:function(){var c=cfg().p22;return '第 '+c.m+' 個月有 '+c.ans+' 對';},
   explain:function(){var c=cfg().p22,k,st=[];for(k=4;k<=c.m;k++)st.push('第 '+k+' 個月 '+FIB[k-3]+' + '+FIB[k-2]+' = '+FIB[k-1]);
    return '<ol class="expl"><li><b>先算前幾個月：</b>第 1 個月 1 對（剛出生），第 2 個月還是 1 對（長大中），第 3 個月長大的那一對生了小兔子，變成 2 對。</li><li><b>找規律：</b>每個月的總數，等於前兩個月的總數相加。'+st.join('，')+'。</li><li><b>為什麼？</b>上個月的兔子都還在，再加上「上上個月就有的兔子」各生 1 對。</li><li><b>答案：</b>第 '+c.m+' 個月共 <b>'+c.ans+'</b> 對。</li></ol>';},
@@ -471,7 +471,7 @@ var P={
    if(S.level==='low')t='<div style="overflow-x:auto"><table class="tbl"><tr><th>月份</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>總共幾對</th><td>1</td><td>1</td><td>2</td><td>？</td><td>？</td><td>？</td><td>？</td></tr></table></div>';
    return '<p>第 1 個月有 1 對剛出生的小兔子。小兔子要滿 1 個月才長大，長大後的下個月起，每個月生 1 對小兔子，新生的又要等一個月才長大。兔子不會死亡。第 '+m+' 個月共有幾對兔子？</p>'+idea22()+t+'<div class="row">'+inp('p22','a','','幾對')+'</div>';},
   check:function(v){return v.a===''+cfg().p22.ans;}},
- p23:{title:'神殿地板',min:13,req:'LA',
+ p23:{title:'神殿地板',min:13,
   done:function(){var c=cfg().p23;return '長 '+c.k+' 格的走廊有 '+c.ans+' 種鋪法';},
   explain:function(){var c=cfg().p23,j,st=[];for(j=4;j<=c.k;j++)st.push('長 '+j+' 格 '+WAYS[j-3]+' + '+WAYS[j-2]+' = '+WAYS[j-1]+' 種');
    return '<ol class="expl"><li><b>先算少的：</b>長 1 格有 1 種（直放 1 塊），長 2 格有 2 種（兩塊直放，或兩塊橫放），長 3 格有 3 種（直直直、直橫橫、橫橫直）。</li><li><b>找規律：</b>看最左邊的石磚。如果是直放，右邊剩長 n−1 格；如果是橫放，一定有另一塊橫放在它旁邊疊成一組，右邊剩長 n−2 格。所以長 n 格的鋪法 = 長 n−1 格的鋪法 + 長 n−2 格的鋪法。</li><li><b>往上算：</b>'+st.join('，')+'。</li><li><b>答案：</b>長 '+c.k+' 格共 <b>'+c.ans+'</b> 種。這串 '+WAYS.slice(0,c.k).join('、')+' 正是斐波那契數。</li></ol>';},

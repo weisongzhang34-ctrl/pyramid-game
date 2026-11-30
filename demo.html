@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>金字塔之謎 試玩版</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金字塔之謎 試玩版</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=Space+Mono:wght@700&display=swap">
 <style>
 /* Layout: one centered column; HUD and progress track on top, one gate at a time below. Desert night: lapis surfaces, gold for action, turquoise for success. */
@@ -340,10 +335,43 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 #demo ul{margin:0;padding-left:1.1em;color:var(--sand);line-height:1.7;font-size:.92rem}
 #demo ul b{color:var(--gold)}
 #demo button:focus-visible,#demoBtn:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
-</style>
-</head>
-<body>
 
+#fin{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#2a2150 0%,#0D1730 60%,#050a18 100%);color:var(--sand);text-align:center;animation:finIn .8s both}
+#fin.out{animation:finOut .8s forwards}
+@keyframes finIn{from{opacity:0}to{opacity:1}}@keyframes finOut{to{opacity:0}}
+#fin .fstars{position:absolute;inset:0}
+#fin .fstars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.2;animation:tw 3s infinite alternate}
+@keyframes tw{to{opacity:.95}}
+#fin .rays{position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(227,180,85,.22) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);opacity:0;animation:raysIn 3s 5s forwards,spin 40s 5s linear infinite}
+@keyframes raysIn{to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}
+#fin .sunr{position:absolute;left:50%;top:44%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;background:radial-gradient(circle,#fff6d6 0,#E3B455 40%,rgba(227,180,85,0) 70%);opacity:0;transform:scale(.2);animation:sunUp 4s 4.6s ease-out forwards}
+@keyframes sunUp{to{opacity:.9;transform:scale(1.15)}}
+#fin .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 1.2s 5s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+#fin .stg{position:absolute;left:50%;top:44%;width:0;height:0}
+#fin .fg{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--lapis2);border:2px solid var(--gold);display:grid;place-items:center;opacity:0;animation:conv 4.2s var(--d) cubic-bezier(.5,0,.3,1) forwards}
+#fin .fg .ic{width:32px;height:32px}
+@keyframes conv{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}12%{opacity:1}75%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+#fin .pyr{position:absolute;left:50%;top:44%;width:min(54vmin,300px);margin:calc(min(54vmin,300px)*-.42) 0 0 calc(min(54vmin,300px)/-2);opacity:0;transform:scale(.6);filter:drop-shadow(0 0 24px rgba(227,180,85,.8));animation:pyrIn 1.6s 5s cubic-bezier(.2,1.2,.4,1) forwards,pyrUp 3s 11s ease-in-out forwards}
+@keyframes pyrIn{to{opacity:1;transform:scale(1)}}@keyframes pyrUp{to{transform:scale(.8) translateY(-14vmin);filter:drop-shadow(0 0 12px rgba(227,180,85,.6))}}
+#fin .keyw{position:absolute;left:50%;top:44%;width:0;height:0;opacity:0;animation:keyIn 3.5s 9.5s ease-out forwards}
+#fin .keyw .ic{position:absolute;width:min(30vmin,150px);height:min(30vmin,150px);left:calc(min(30vmin,150px)/-2);top:calc(min(30vmin,150px)/-2);color:#ffe9a8;filter:drop-shadow(0 0 22px #E3B455);animation:keySpin 6s 9.5s ease-in-out infinite alternate}
+@keyframes keyIn{0%{opacity:0;transform:translateY(-6vmin) scale(.3)}100%{opacity:1;transform:translateY(12vmin) scale(1)}}
+@keyframes keySpin{from{transform:rotateY(-35deg)}to{transform:rotateY(35deg)}}
+#fin .txt{position:absolute;left:0;right:0;bottom:7vh;padding:0 16px}
+#fin .txt>*{opacity:0;transform:translateY(14px);animation:tIn 1.2s forwards}
+#fin .t1{font:700 .95rem var(--f-b);letter-spacing:.3em;color:var(--turq);animation-delay:13.5s!important}
+#fin .t2{font:900 clamp(1.8rem,7vw,3rem)/1.2 var(--f-b);color:var(--gold);margin:.2em 0;animation-delay:15.5s!important;text-shadow:0 0 18px rgba(227,180,85,.6)}
+#fin .t3{font-size:1.1rem;animation-delay:19.5s!important}
+#fin .t4{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;animation-delay:23s!important}
+#fin .t4 span{background:rgba(31,52,99,.85);border:1px solid var(--gold-d);border-radius:12px;padding:6px 16px;font-size:.85rem}
+#fin .t4 b{display:block;font:700 1.4rem var(--f-n)}
+@keyframes tIn{to{opacity:1;transform:none}}
+#fin .cf{position:absolute;top:-4vh;width:10px;height:14px;opacity:0;animation:fall var(--t) var(--d) linear forwards}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),108vh) rotate(var(--r))}}
+#fin .fskip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));z-index:3;background:rgba(13,23,48,.7);color:var(--gold);border:1.5px solid var(--gold-d);border-radius:10px;padding:.4em 1em;font:700 .9rem var(--f-b);cursor:pointer;min-height:40px}
+@media (prefers-reduced-motion:reduce){#fin .fstars i,#fin .rays,#fin .keyw .ic{animation:none}}
+</style></head><body><script>window.__DEMO=true;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -365,7 +393,6 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 
 <div class="wrap" id="app"></div>
 
-<script>window.__DEMO=true;</script>
 <script>
 (function(){
 'use strict';
@@ -905,10 +932,41 @@ if(DEMO)demoInit();
 
 /* ---------- actions ---------- */
 var ht=0;
+
+var finEl=null,finT=[];
+function showFinale(cb){
+ var done=false;
+ var st='',i;for(i=0;i<40;i++)st+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*3).toFixed(1)+'s"></i>';
+ var ang=[-90,-18,54,126,198],fg='';
+ ['sun','river','star','obelisk','scroll'].forEach(function(k,j){var a=ang[j]*Math.PI/180,r=48;fg+='<span class="fg" style="--x:'+Math.round(Math.cos(a)*r*5)/5+'vmin;--y:'+Math.round(Math.sin(a)*r*5)/5+'vmin;--d:'+(j*.35).toFixed(2)+'s">'+ic(FR[k].ic,32)+'</span>';});
+ var cf='',cols=['#E3B455','#55C7B9','#F0E4C6','#EE8274','#8fb3ff'];
+ for(i=0;i<70;i++)cf+='<i class="cf" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--d:'+(12+Math.random()*14).toFixed(1)+'s;--t:'+(3.5+Math.random()*3).toFixed(1)+'s;--dx:'+Math.round(Math.random()*160-80)+'px;--r:'+Math.round(Math.random()*900-450)+'deg"></i>';
+ var el=document.createElement('div');el.id='fin';el.setAttribute('role','status');
+ el.innerHTML='<div class="fstars">'+st+'</div><div class="rays"></div><div class="sunr"></div>'+
+ '<svg class="pyr" viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="fpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#A98230"/></linearGradient></defs><polygon points="100,8 192,162 8,162" fill="url(#fpg)"/><polygon points="100,8 192,162 100,162" fill="rgba(0,0,0,.18)"/><g stroke="rgba(90,60,10,.35)" stroke-width="2"><line x1="70" y1="60" x2="130" y2="60"/><line x1="48" y1="98" x2="152" y2="98"/><line x1="28" y1="132" x2="172" y2="132"/></g></svg>'+
+ '<div class="stg">'+fg+'</div><div class="flash"></div><div class="keyw">'+ic('key',150)+'</div>'+cf+
+ '<div class="txt"><div class="t1">任務完成</div><div class="t2">第一道金字塔鑰匙</div><div class="t3">'+esc(S.team||'探險隊')+'，你們做到了！</div><div class="t4"><span><b>'+fmt(S.elapsed)+'</b>用時</span><span><b>'+score()+'</b>分數</span></div></div>'+
+ '<button class="fskip" type="button">略過動畫</button>';
+ document.body.appendChild(el);finEl=el;
+ function at(ms,fn){finT.push(setTimeout(fn,ms));}
+ function fan(t0,notes,d,type,vol){notes.forEach(function(f,j){tone(f,t0+j*d,d*2.2,type||'triangle',vol||.1);});}
+ try{
+  [0,.35,.7,1.05,1.4].forEach(function(t,j){at(t*1000+300,function(){sfx('whoosh');});});
+  at(1000,function(){fan(0,[262,330,392,523,659,784],.45,'sine',.07);});
+  at(5000,function(){[262,330,392,523].forEach(function(f){tone(f,0,2.4,'triangle',.12);});tone(65,0,1.6,'sine',.2);});
+  at(9500,function(){fan(0,[1047,1319,1568,2093],.18,'sine',.08);});
+  at(13500,function(){fan(0,[523,659,784,1047,784,1047,1319],.28,'triangle',.12);tone(1568,2,1.6,'sine',.1);});
+  at(19500,function(){fan(0,[784,988,1175,1568],.3,'triangle',.09);});
+  at(23000,function(){[523,659,784,1047,1319].forEach(function(f){tone(f,0,3.5,'triangle',.09);});});
+ }catch(e){}
+ function close(){if(done)return;done=true;finT.forEach(clearTimeout);finT=[];el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);finEl=null;},800);try{cb&&cb();}catch(e){}}
+ el.querySelector('.fskip').addEventListener('click',close);
+ at(30000,close);
+}
 var ACT={
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
  pause:function(){S.running=!S.running;last=Date.now();render();},
- go:function(id,v){S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(v==='g2'&&!S.seen2){S.seen2=true;save();showBoxIntro();}},
+ go:function(id,v){var fin=(v==='end'&&S.stage==='final');S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(fin&&!finEl)showFinale();if(v==='g2'&&!S.seen2){S.seen2=true;save();showBoxIntro();}},
  submit:function(id,v,b){var p=P[id],c=b.closest('.puz'),vv=vals(c);
   if(!p.check(vv)){toast(b,'還不對，再想想。',false);return;}
   if(p.onOk&&p.onOk()===false){render();celebrate('單字正確！','翻開對應的圖卡');return;}
@@ -984,6 +1042,4 @@ function showOpening(){
 if(S.stage==='intro')showOpening();
 })();
 </script>
-
-</body>
-</html>
+</body></html>

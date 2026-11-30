@@ -267,6 +267,20 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 .wb-c{flex:1;min-height:0;position:relative;background:#101d3d}
 .wb-c.grid{background-image:linear-gradient(rgba(240,228,198,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(240,228,198,.12) 1px,transparent 1px);background-size:40px 40px}
 #wbc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+/* fragment fly */
+.sc-piece{transform-origin:150px 110px;opacity:0;animation:pieceIn .9s 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
+.sc-piece .tri{fill:var(--gold);stroke:var(--sand);stroke-width:3;stroke-linejoin:round}
+.sc-piece .shine{fill:rgba(255,255,255,.55);animation:shine 1s 2s ease-in-out both}
+.sc-piece .pic{color:var(--night)}
+@keyframes pieceIn{0%{opacity:0;transform:translateY(40px) scale(.4) rotate(-25deg)}100%{opacity:1;transform:none}}
+@keyframes shine{0%{transform:translateX(-120px)}100%{transform:translateX(160px)}}
+.flyfrag{position:fixed;z-index:58;width:64px;height:64px;pointer-events:none;color:var(--night);filter:drop-shadow(0 0 10px rgba(227,180,85,.8))}
+.flyfrag .tri{fill:var(--gold);stroke:var(--sand);stroke-width:3;stroke-linejoin:round}
+.frag.pend{border:1.5px dashed var(--line);background:none}.frag.pend .ic{visibility:hidden}
+.frag.land{animation:land .9s ease-out}
+@keyframes land{0%{transform:scale(.6)}40%{transform:scale(1.5);box-shadow:0 0 0 6px rgba(227,180,85,.45)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(227,180,85,0)}}
+@media (prefers-reduced-motion:reduce){.sc-piece{animation:none;opacity:1}.sc-piece .shine{display:none}.frag.land{animation:none}}
 </style>
 </head>
 <body>
@@ -651,7 +665,7 @@ function endView(){
 function hud(){
  var steps='',cur=STAGES.indexOf(S.stage);
  STAGES.forEach(function(s,i){steps+='<span class="step'+(i===cur?' cur':(i<cur||S.stage==='end'?' done':''))+'">'+STEPLBL[s]+'</span>';});
- var fr='';['sun','river','star','obelisk','scroll'].forEach(function(k){fr+='<span class="frag'+(S.frags[k]?' on':'')+'" title="'+FR[k].name+'">'+ic(FR[k].ic,22)+'</span>';});
+ var fr='';['sun','river','star','obelisk','scroll'].forEach(function(k){fr+='<span class="frag'+(S.frags[k]?' on':'')+(k===flyKey?' pend':'')+'" data-k="'+k+'" title="'+FR[k].name+'">'+ic(FR[k].ic,22)+'</span>';});
  return '<header class="hud"><span class="team">'+esc(S.team||'探險隊')+'</span><span class="clock" id="clock">'+fmt(S.elapsed)+'</span><span class="meters"><span>提示券 <b>'+left()+'</b></span><span>分數 <b>'+score()+'</b></span><button class="btn ghost mini" data-act="pause">'+(S.running?'暫停':'繼續')+'</button><button class="btn ghost mini" data-act="home">'+(S.confirmH?'確定回主頁？進度會清除':'回主頁')+'</button><button class="btn ghost mini" data-act="mute">'+(S.mute?'音效：關':'音效：開')+'</button></span></header><nav class="track" aria-label="進度"><div class="steps">'+steps+'</div><div class="frags">'+fr+'</div></nav>';
 }
 function render(){
@@ -676,11 +690,35 @@ function sfx(k){
  if(k==='ok'){tone(523,0,.15,'triangle');tone(784,.12,.28,'triangle');}
  else if(k==='bad'){tone(180,0,.22,'sawtooth',.07);}
  else if(k==='unlock'){tone(660,0,.12,'square',.06);tone(880,.1,.12,'square',.06);tone(1320,.2,.3,'triangle',.1);}
+ else if(k==='frag'){tone(988,0,.1,'triangle',.1);tone(1319,.08,.1,'triangle',.1);tone(1760,.16,.35,'sine',.1);}
+ else if(k==='whoosh'){tone(300,0,.25,'sine',.05);tone(520,.1,.3,'sine',.05);}
  else if(k==='clear'){[523,659,784,1047].forEach(function(f,i){tone(f,i*.14,.3,'triangle',.12);});tone(1319,.6,.6,'sine',.1);}
 }
 var cele=document.createElement('div');cele.id='cele';cele.hidden=true;cele.setAttribute('role','status');cele.setAttribute('aria-live','polite');document.body.appendChild(cele);
 var ct=0;
-function hideCele(){cele.hidden=true;clearTimeout(ct);}
+
+var STFR={g1:'sun',g2:'river',g3:'star',g4:'obelisk',g5:'scroll'},flyKey=null,flyT=0;
+function fragSlot(k){return document.querySelector('.frag[data-k="'+k+'"]');}
+function landed(k){var sl=fragSlot(k);if(sl){sl.classList.remove('pend');sl.classList.add('land');setTimeout(function(){sl.classList.remove('land');},1000);}sfx('frag');}
+function runFly(){
+ if(!flyKey)return;var k=flyKey;flyKey=null;clearTimeout(flyT);
+ var src=document.getElementById('scFrag'),slot=fragSlot(k);
+ if(!src||!slot||cele.hidden){landed(k);return;}
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ window.scrollTo(0,0);
+ var a=src.getBoundingClientRect(),b=slot.getBoundingClientRect();
+ if(reduce||!a.width||!el0()){landed(k);return;}
+ var el=document.createElement('div');el.className='flyfrag';
+ el.innerHTML='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><polygon class="tri" points="32,5 60,57 4,57"/><svg x="19" y="24" width="26" height="26" viewBox="0 0 32 32"><use href="#g-'+FR[k].ic+'"/></svg></svg>';
+ var cx=a.left+a.width/2,cy=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2;
+ el.style.left=(cx-32)+'px';el.style.top=(cy-32)+'px';document.body.appendChild(el);
+ src.style.visibility='hidden';
+ var sc=(b.width/64)*1.0,an=el.animate([{transform:'translate(0,0) scale(1.9) rotate(0deg)',offset:0},{transform:'translate(0,-30px) scale(2.2) rotate(-8deg)',offset:.25},{transform:'translate('+(tx-cx)+'px,'+(ty-cy)+'px) scale('+sc+') rotate(360deg)',offset:1}],{duration:1000,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'});
+ sfx('whoosh');
+ an.onfinish=function(){el.remove();landed(k);};
+}
+function el0(){return typeof Element!=='undefined'&&Element.prototype.animate;}
+function hideCele(){runFly();cele.hidden=true;clearTimeout(ct);}
 cele.addEventListener('click',hideCele);
 function celebrate(title,sub,kind){sfx(kind||'ok');
  cele.innerHTML='<div class="cele-card"><svg class="stamp" width="130" height="130" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="54"/><path class="ck" d="M36 62L54 80L86 42"/></svg><p class="big">'+title+'</p>'+(sub?'<p class="pts">'+sub+'</p>':'')+'<p class="tap">點一下繼續</p></div>';
@@ -690,8 +728,10 @@ var SC={warm:{ic:'lotus',t:'暖身關 通過！',s:'第一個箱子打開了'},g
 function stageClear(st){sfx('clear');
  var c=SC[st],sp='',pos=[[40,34],[262,44],[70,190],[236,178],[150,24],[24,120],[278,120]];
  pos.forEach(function(q,i){sp+='<circle class="sc-sp" cx="'+q[0]+'" cy="'+q[1]+'" r="3" style="animation-delay:'+(1.4+i*0.2)+'s"/>';});
- cele.innerHTML='<div class="cele-card stage-card"><svg viewBox="0 0 300 220" aria-hidden="true"><defs><clipPath id="scclip"><rect x="30" y="20" width="240" height="180"/></clipPath></defs><rect class="sc-frame" x="0" y="0" width="300" height="220"/><circle class="sc-glow" cx="150" cy="110" r="95"/><g class="sc-icon"><svg x="105" y="65" width="90" height="90" viewBox="0 0 32 32"><use href="#g-'+c.ic+'"/></svg></g><g clip-path="url(#scclip)"><g class="sc-dl"><rect class="sc-door" x="30" y="20" width="120" height="180"/><path class="sc-line" d="M60 50H120M60 80H120M60 110H120M60 140H120M60 170H120"/></g><g class="sc-dr"><rect class="sc-door" x="150" y="20" width="120" height="180"/><path class="sc-line" d="M180 50H240M180 80H240M180 110H240M180 140H240M180 170H240"/></g></g>'+sp+'</svg><p class="eb">STAGE CLEAR</p><p class="big">'+c.t+'</p><p class="sub">'+c.s+'</p><p class="tap">點一下繼續</p></div>';
- cele.hidden=false;clearTimeout(ct);ct=setTimeout(hideCele,4200);
+ cele.innerHTML='<div class="cele-card stage-card"><svg viewBox="0 0 300 220" aria-hidden="true"><defs><clipPath id="scclip"><rect x="30" y="20" width="240" height="180"/></clipPath></defs><rect class="sc-frame" x="0" y="0" width="300" height="220"/><circle class="sc-glow" cx="150" cy="110" r="95"/>'+(STFR[st]?'<g class="sc-piece" id="scFrag"><polygon class="tri" points="150,40 238,172 62,172"/><clipPath id="pcl"><polygon points="150,40 238,172 62,172"/></clipPath><g clip-path="url(#pcl)"><rect class="shine" x="110" y="30" width="28" height="150" transform="skewX(-20)"/></g><svg class="pic" x="122" y="100" width="56" height="56" viewBox="0 0 32 32"><use href="#g-'+c.ic+'"/></svg></g>':'<g class="sc-icon"><svg x="105" y="65" width="90" height="90" viewBox="0 0 32 32"><use href="#g-'+c.ic+'"/></svg></g>')+'<g clip-path="url(#scclip)"><g class="sc-dl"><rect class="sc-door" x="30" y="20" width="120" height="180"/><path class="sc-line" d="M60 50H120M60 80H120M60 110H120M60 140H120M60 170H120"/></g><g class="sc-dr"><rect class="sc-door" x="150" y="20" width="120" height="180"/><path class="sc-line" d="M180 50H240M180 80H240M180 110H240M180 140H240M180 170H240"/></g></g>'+sp+'</svg><p class="eb">STAGE CLEAR</p><p class="big">'+c.t+'</p><p class="sub">'+c.s+'</p><p class="tap">點一下繼續</p></div>';
+ cele.hidden=false;clearTimeout(ct);
+ if(flyKey)landed(flyKey);flyKey=null;clearTimeout(flyT);
+ if(STFR[st]){flyKey=STFR[st];var sl=fragSlot(flyKey);if(sl)sl.classList.add('pend');flyT=setTimeout(runFly,3400);ct=setTimeout(hideCele,5200);}else ct=setTimeout(hideCele,4200);
 }
 function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==='ok'){if(id==='w0')stageClear('warm');else celebrate('答對了！','+5 分');}}
 

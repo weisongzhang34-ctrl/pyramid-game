@@ -373,6 +373,10 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 #fin .fskip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));z-index:3;background:rgba(13,23,48,.7);color:var(--gold);border:1.5px solid var(--gold-d);border-radius:10px;padding:.4em 1em;font:700 .9rem var(--f-b);cursor:pointer;min-height:40px}
 @media (prefers-reduced-motion:reduce){#fin .fstars i,#fin .rays,#fin .keyw .ic{animation:none}}
 
+.kp{background:var(--night);border-left:3px solid var(--turq);border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0;font-size:.95rem}
+.kp summary{cursor:pointer;font-weight:700;color:var(--turq)}
+.kp p{margin:6px 0}
+.kp .eqs{margin:6px 0 2px}
 /* geometry figures */
 .fig{display:flex;justify-content:center;margin:10px 0}.fig svg{max-width:100%;height:auto}
 .fl{fill:none;stroke:var(--sand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -601,13 +605,24 @@ function mapFig(c){
   '<path class="fl" d="M50 92H90M50 86V98M90 86V98"/>'+txt(104,96,'比例尺：1 公分 = '+c.per+' 公尺','ft l'),'地圖');
 }
 
-/* lessons */
-var LES={
- g1:'<section class="card lesson"><h3>先認識角</h3><p><b>銳角</b>比直角小（小於 90°）；<b>直角</b>剛好 90°；<b>鈍角</b>比直角大、比平角小（大於 90° 且小於 180°）；<b>平角</b>是 180°；一整圈是 360°。</p><ul class="eqs"><li>銳角：小於 90°</li><li>直角：90°</li><li>鈍角：90° 到 180° 之間</li><li>平角：180°</li></ul><div class="idea"><b>三角形的三個內角加起來永遠是 180°。</b><br>例如兩個角是 50° 和 70°，第三個角就是 180 − 50 − 70 = 60°。<br><b>時鐘：</b>分針每走 15 分鐘，轉 1 個直角（90°）。</div><p class="note">下面三道謎題都用得到，卡住時先回來看這裡。</p></section>',
- g2:'<section class="card lesson"><h3>先認識周長與面積</h3><p><b>周長</b>是繞圖形一圈的長度；<b>面積</b>是圖形裡面有多大（用 1 平方公尺的小方格去數）。</p><ul class="eqs"><li>長方形周長 = （長 + 寬）× 2</li><li>長方形面積 = 長 × 寬</li><li>正方形周長 = 邊長 × 4</li><li>正方形面積 = 邊長 × 邊長</li></ul><div class="idea"><b>L 形怎麼算？</b>把它補成一個大長方形，再減掉缺掉的小長方形；或切成兩個長方形再相加。</div><p class="note">長度的單位是公尺、公分，面積的單位是平方公尺、平方公分。</p></section>',
- g3:'<section class="card lesson"><h3>先認識對稱</h3><p><b>線對稱：</b>沿著一條線對摺，兩邊剛好完全重合，這條線叫<b>對稱軸</b>。正方形有 4 條對稱軸，長方形有 2 條。</p><p><b>旋轉對稱：</b>繞著中心轉一個角度，圖形和原來完全重合。正方形轉 90° 就重合，因為 360 ÷ 4 = 90。</p><div class="idea"><b>正 n 邊形</b>有 n 條對稱軸，最少轉 360 ÷ n 度會和原來重合。</div></section>',
- g4:'<section class="card lesson"><h3>先認識立體圖形</h3><p><b>面、邊、頂點：</b>立方體有 6 個面、12 條邊、8 個頂點。</p><ul class="eqs"><li>角柱：上下兩個一樣的多邊形底面，加上長方形側面</li><li>角錐：一個多邊形底面，加上三角形側面</li><li>展開圖：把立體的面剪開攤平</li><li>立方體展開圖共有 11 種</li></ul><div class="idea"><b>怎麼判斷展開圖能不能折成正方體？</b>在腦中把每個面折起來，如果有兩個面疊在同一個位置，就折不成。</div></section>',
- g5:'<section class="card lesson"><h3>先認識單位換算與比例尺</h3><ul class="eqs"><li>1 公尺 = 100 公分</li><li>1 公升 = 1000 毫升</li><li>1 腕尺 ≈ 50 公分（古埃及的長度單位）</li><li>比例尺 1 公分 = 20 公尺：圖上 3 公分 = 實際 60 公尺</li></ul><div class="idea"><b>換算的訣竅：</b>先想清楚「1 個大單位有幾個小單位」，大換小用乘、小換大用除。</div></section>'
+/* knowledge points: shown inside each puzzle */
+function kp(t,body){return '<details class="kp" open><summary>知識點：'+t+'</summary>'+body+'</details>';}
+var KP={
+ p11:kp('認識角','<p><b>銳角</b>小於 90°；<b>直角</b>剛好 90°；<b>鈍角</b>大於 90° 且小於 180°；<b>平角</b>是 180°。</p>'),
+ p12:kp('時鐘上的角','<p>一整圈是 360°。分針每走 <b>15 分鐘</b>，轉 <b>1 個直角（90°）</b>。</p>'),
+ p13:kp('三角形內角和','<p><b>三角形的三個內角加起來永遠是 180°。</b>例如兩個角是 50° 和 70°，第三個角 = 180 − 50 − 70 = 60°。</p>'),
+ p21:kp('周長與面積','<p><b>周長</b>是繞一圈的長度；<b>面積</b>是裡面有多大。</p><ul class="eqs"><li>長方形周長 =（長 + 寬）× 2</li><li>長方形面積 = 長 × 寬</li></ul>'),
+ p22:kp('正方形','<p>正方形的 4 條邊一樣長，所以<b>周長 = 邊長 × 4</b>，邊長 = 周長 ÷ 4。</p>'),
+ p23:kp('L 形的面積','<p>把 L 形補成一個大長方形，再<b>減掉缺掉的小長方形</b>；或切成兩個長方形再相加。</p>'),
+ p31:kp('線對稱','<p>沿著一條線對摺，兩邊剛好重合，這條線叫<b>對稱軸</b>。正方形有 4 條，長方形有 2 條，正 n 邊形有 n 條。</p>'),
+ p32:kp('旋轉對稱','<p>繞著中心轉一個角度，圖形和原來重合。正 n 邊形最少轉 <b>360 ÷ n</b> 度；例如正方形轉 90°。</p>'),
+ p33:kp('鏡射','<p>鏡子在中間，圖案在另一邊會<b>左右相反</b>：左邊最靠近鏡子的格子，在右邊也最靠近鏡子。</p>'),
+ p41:kp('面、邊、頂點','<ul class="eqs"><li>角柱：上下 2 個相同的底面，加上長方形側面</li><li>角錐：1 個底面，加上三角形側面</li></ul>'),
+ p42:kp('方塊堆疊','<p>俯視圖每格的數字，是那一格<b>疊了幾塊</b>。總塊數就是把所有格子的數字加起來。</p>'),
+ p43:kp('展開圖','<p>正方體有 6 個面。在腦中把每個面折起來，如果<b>有兩個面疊在同一個位置</b>，就折不成。</p>'),
+ p51:kp('長度單位','<p>1 公尺 = 100 公分；古埃及的 1 腕尺 ≈ 50 公分。小單位換大單位用<b>除</b>，大換小用<b>乘</b>。</p>'),
+ p52:kp('比例尺','<p>比例尺告訴你「圖上 1 公分」代表實際多長。例如 1 公分 = 20 公尺，圖上 3 公分 = 3 × 20 = 60 公尺。</p>'),
+ p53:kp('容量單位','<p>1 公升 = 1000 毫升。總量 ÷ 每杯的量 = 杯數。</p>')
 };
 
 /* puzzles */
@@ -753,7 +768,7 @@ function gateDone(st){var G=GATES[st];if(st==='warm')return !!S.solved.w0;return
 function puzCard(id){
  var p=P[id];
  if(S.solved[id])return '<section class="card solved"><span class="check" aria-hidden="true">✓</span><div><h3>'+p.title+'</h3><p>'+dyn(p.done)+(S.solved[id]==='pharaoh'?'（法老恩賜）':'')+'</p>'+(p.explain?'<details><summary>看詳解</summary>'+dyn(p.explain)+'</details>':'')+'</div></section>';
- var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+p.body();
+ var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+(KP[id]||'')+p.body();
  if(!p.submit||p.submit())h+='<div class="row"><button class="btn" data-act="submit" data-id="'+id+'">送出答案</button></div>';
  h+='<div class="fb" role="status" aria-live="polite"></div>';
  var n=S.hint[id]||0,hs=p.hints(),hl='';
@@ -789,7 +804,7 @@ function reward(st){
 }
 function gateView(st){
  var G=GATES[st],h='<div class="gate-head"><p class="eyebrow">'+G.eyebrow+'</p><h2>'+G.title+'</h2><p class="lede">'+G.lede+'</p></div>';
- if(LES[st])h+=LES[st];
+ 
  G.puz.forEach(function(id){if(vis(id))h+=puzCard(id);});
  G.locks.forEach(function(l){var L=LOCKS[l];if(L.req&&!S.opened[L.req])return;h+=lockCard(l);});
  if(gateDone(st))h+=reward(st);

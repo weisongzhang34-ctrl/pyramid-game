@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
 <title>金字塔之謎二 測量之門</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=Space+Mono:wght@700&display=swap">
 <style>
 /* Layout: one centered column; HUD and progress track on top, one gate at a time below. Desert night: lapis surfaces, gold for action, turquoise for success. */
@@ -249,6 +250,96 @@ ul.recap{padding-left:1.2em;color:var(--mute)}
 @keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
 @media (max-width:420px){.cards{grid-template-columns:repeat(4,1fr)}.fc{font-size:.78rem}.slot{width:40px}}
+
+/* story cutscene: characters + dialogue + door mini-game */
+#story{position:fixed;inset:0;z-index:61;background:linear-gradient(180deg,#0a1328 0%,var(--night) 60%,#0f1b3a 100%);display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:opacity .6s;animation:finIn .6s both}
+#story.out{opacity:0;pointer-events:none}
+body:has(#story) #demoBtn,body:has(#story) #wbBtn{display:none}
+.st-top{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px}
+.st-ch{font:700 .8rem var(--f-b);letter-spacing:.2em;color:var(--turq)}
+.st-skip{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:.35em .9em;font:500 .85rem var(--f-b);cursor:pointer;min-height:36px}
+.st-stage{flex:1;min-height:0;width:100%;max-width:600px;display:flex;align-items:center;justify-content:center}
+.st-stage svg{width:100%;height:100%;max-height:62vh;display:block}
+.st-box{width:100%;max-width:600px;background:var(--lapis);border:2px solid var(--gold-d);border-radius:16px;padding:12px 16px 10px;margin-top:10px;cursor:pointer;min-height:132px;position:relative;text-align:left;color:var(--sand);font:inherit}
+.st-box:focus-visible,.st-skip:focus-visible,.st-g:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.st-name{display:inline-block;font:900 .95rem var(--f-d);padding:2px 12px;border-radius:99px;margin-bottom:6px;color:#16120a}
+.st-name.emma{background:var(--gold)}.st-name.mia{background:var(--sand)}.st-name.nubi{background:var(--turq)}.st-name.sys{background:var(--mute)}
+.st-txt{margin:0;font-size:1.08rem;line-height:1.7;min-height:3.4em}
+.st-more{position:absolute;right:14px;bottom:6px;font-size:.8rem;color:var(--mute);animation:stBlink 1.2s infinite}
+.st-order{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.85rem;color:var(--mute)}
+.st-order .ic{color:var(--mute)}.st-order .ok .ic{color:var(--turq)}
+.st-order span{display:inline-flex;align-items:center;gap:2px}
+@keyframes stBlink{50%{opacity:.25}}
+/* scene parts */
+.s-wall{fill:#16254A}.s-brick{stroke:#22366a;stroke-width:1.5;fill:none}.s-floor{fill:#0f1b3a}
+.s-door{fill:var(--lapis2);stroke:var(--gold-d);stroke-width:2.5}.s-dline{stroke:var(--gold-d);stroke-width:1.5;opacity:.6}
+.s-behind{fill:#fff1c4}
+.s-lint{fill:#22366a;stroke:var(--gold-d);stroke-width:2}
+.s-dl,.s-dr{transition:transform 1.4s cubic-bezier(.6,0,.3,1)}
+#story.open .s-dl{transform:translateX(-50px)}#story.open .s-dr{transform:translateX(50px)}
+.s-rays{opacity:0;transition:opacity 1.2s .4s}#story.open .s-rays{opacity:1}
+.st-g circle{fill:#0d1730;stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.st-g .ic{color:#4a5d8f;transition:color .3s}
+.st-g.show circle{stroke:var(--gold-d)}.st-g.show .ic{color:var(--gold-d)}
+.st-g.act{cursor:pointer}.st-g.act circle{stroke:var(--gold);animation:stPulse 1.3s ease-in-out infinite}
+.st-g.lit circle{fill:var(--gold);stroke:#fff1c4;animation:none}.st-g.lit .ic{color:var(--night)}
+.st-g.no{animation:sh .35s}
+@keyframes stPulse{50%{stroke-width:4.5}}
+.ch{opacity:.75;transition:opacity .3s}.st-g:focus{outline:none}.ch.talk{opacity:1}
+.ch-in{transition:transform 1s cubic-bezier(.2,1.1,.4,1)}
+#stEmma.off{transform:translateX(-170px)}#stMia.off{transform:translate(-200px,0)}
+#stNubi{transition:opacity 1.2s,transform 1.2s}#stNubi.off{opacity:0!important;transform:translateY(20px) scale(.85)}
+.ch.talk .bob{animation:stBob .5s ease-in-out infinite alternate}
+@keyframes stBob{to{transform:translateY(-3px)}}
+.nubi-float{animation:stFloat 3s ease-in-out infinite alternate}
+@keyframes stFloat{to{transform:translateY(-6px)}}
+.flame{transform-origin:112px 122px;animation:stFlame .35s ease-in-out infinite alternate}
+@keyframes stFlame{to{transform:scale(1.12,.92) rotate(4deg)}}
+.tail{transform-origin:116px 236px;animation:stTail 1.4s ease-in-out infinite alternate}
+@keyframes stTail{to{transform:rotate(-18deg)}}
+.blink{animation:stEye 4s infinite}
+@keyframes stEye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.s-torchglow{fill:rgba(227,180,85,.16)}
+@media (prefers-reduced-motion:reduce){#story{animation:none}.flame,.tail,.blink,.nubi-float,.ch.talk .bob,.st-g.act circle,.st-more{animation:none}.ch-in,.s-dl,.s-dr,#stNubi,.s-rays{transition:none}}
+
+
+/* trial win */
+#trw{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#2a2150 0%,#0D1730 60%,#050a18 100%);color:var(--sand);text-align:center;animation:finIn .6s both;cursor:pointer}
+#trw.out{animation:finOut .7s forwards}
+#trw .fstars{position:absolute;inset:0}
+#trw .fstars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.2;animation:tw 3s infinite alternate}
+#trw .rays{position:absolute;left:50%;top:40%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(227,180,85,.22) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);opacity:0;animation:raysIn 1.5s 1s forwards,spin 40s 1s linear infinite}
+#trw .sunr{position:absolute;left:50%;top:40%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;background:radial-gradient(circle,#fff6d6 0,#E3B455 40%,rgba(227,180,85,0) 70%);opacity:0;transform:scale(.2);animation:sunUp 2s .8s ease-out forwards}
+#trw .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 1s 1s ease-out}
+#trw .piece{position:absolute;left:50%;top:40%;width:min(40vmin,190px);height:min(40vmin,190px);margin:calc(min(40vmin,190px)/-2) 0 0 calc(min(40vmin,190px)/-2);opacity:0;transform:translateY(30vh) scale(.3) rotate(-40deg);filter:drop-shadow(0 0 22px rgba(227,180,85,.9));animation:trwPiece 1.3s .2s cubic-bezier(.2,1.3,.4,1) forwards}
+#trw .piece .tri{fill:var(--gold);stroke:#fff6d6;stroke-width:3;stroke-linejoin:round}
+@keyframes trwPiece{to{opacity:1;transform:none}}
+#trw .cast{position:absolute;left:0;right:0;top:calc(40% + min(20vmin,95px) + 6px);display:flex;justify-content:center;gap:4px;opacity:0;animation:tIn .8s 2.2s forwards}
+#trw .cast svg{width:min(26vmin,120px);height:auto}
+#trw .txt{position:absolute;left:0;right:0;bottom:6vh;padding:0 16px}
+#trw .txt>*{opacity:0;transform:translateY(14px);animation:tIn .9s forwards}
+#trw .t1{font:900 clamp(2.6rem,13vw,4.6rem)/1.1 var(--f-d);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 22px rgba(227,180,85,.7);animation-delay:1.4s!important}
+#trw .t2{font:700 1.15rem var(--f-b);color:var(--turq);margin:.3em 0;animation-delay:2s!important}
+#trw .t4{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;animation-delay:2.6s!important}
+#trw .t4 span{background:rgba(31,52,99,.85);border:1px solid var(--gold-d);border-radius:12px;padding:6px 16px;font-size:.85rem}
+#trw .t4 b{display:block;font:700 1.4rem var(--f-n)}
+#trw .t5{font-size:.85rem;color:var(--mute);margin-top:12px;animation-delay:3.4s!important}
+#trw .cf{position:absolute;top:-4vh;width:10px;height:14px;opacity:0;animation:fall var(--t) var(--d) linear forwards}
+#trw .fskip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));z-index:3;background:rgba(13,23,48,.7);color:var(--gold);border:1.5px solid var(--gold-d);border-radius:10px;padding:.4em 1em;font:700 .9rem var(--f-b);cursor:pointer;min-height:40px}
+@media (prefers-reduced-motion:reduce){#trw,#trw *{animation-duration:.01s!important;animation-delay:0s!important}#trw .rays,#trw .fstars i{animation:none;opacity:.6}}
+
+/* straight-angle pairs */
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 0}
+.pair{background:var(--night);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;animation:fadeup .5s both}
+.pair svg{width:100%;height:auto;max-height:90px;display:block}
+.pair b{display:block;font:700 .9rem var(--f-n);color:var(--turq);animation:fadeup .4s both}
+.pa-r,.pa-l{stroke:var(--sand);stroke-width:2.5;stroke-linecap:round;fill:none}
+.pa-l{stroke:var(--gold);stroke-dasharray:60;stroke-dashoffset:60;animation:paDraw .5s forwards}
+.pa-a{fill:none;stroke:var(--turq);stroke-width:2.5}
+.pa-b{fill:none;stroke:var(--gold);stroke-width:2.5;opacity:0;animation:fadein .4s forwards}
+.pa-t{font:700 10px var(--f-n);text-anchor:middle}.pa-t.a{fill:var(--turq)}.pa-t.b{fill:var(--gold);opacity:0;animation:fadein .4s forwards}
+@keyframes paDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pair,.pair b,.pa-l,.pa-b,.pa-t.b{animation:none;opacity:1;stroke-dashoffset:0}}
 
 /* whiteboard */
 #wbBtn{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--gold);background:var(--lapis2);color:var(--gold);font:700 .95rem var(--f-b);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px}
@@ -689,6 +780,7 @@ var P={
   body:function(){return '<p>探險包裡的第一個箱子需要 4 位數密碼。石板上刻著許多圖形，密碼依序是石板上 <b>三角形、四邊形、五邊形、六邊形</b> 各有幾個。圓形沒有邊，不用算。</p><div class="legend"><span>三角形 3 條邊</span><span>四邊形 4 條邊</span><span>五邊形 5 條邊</span><span>六邊形 6 條邊</span></div>'+warmShapes()+'<div class="row">'+inp('w0','a','wide','4 位數')+'</div>';},
   check:function(v){return v.a===cfg().w0.c.join('');}},
  p11:{title:'日晷上的鈍角',min:8,
+  solvedFig:function(){var c=cfg().p11;if(!c.hard)return '';var g=c.angles,used=[],h='',n=0,i,j;for(i=0;i<g.length;i++){if(used[i])continue;for(j=i+1;j<g.length;j++)if(!used[j]&&g[i]+g[j]===180){used[i]=used[j]=1;h+=pairFig(Math.min(g[i],g[j]),Math.max(g[i],g[j]),n++);break;}}return '<p class="note" style="margin:8px 0 0">每一對拼在一起，剛好是一條直線（平角）：</p><div class="pairs">'+h+'</div>';},
   done:function(){return '共 '+a11()+' 個鈍角，得到數字 '+a11();},
   explain:function(){var ls=cfg().p11.angles.filter(function(a){return a>90&&a<180;});return '鈍角是大於 90° 且小於 180° 的角：'+ls.map(function(a){return a+'°';}).join('、')+'，共 '+ls.length+' 個。90° 是直角，180° 是平角，大於 180° 的不是鈍角。';},
   hints:function(){return ['鈍角比直角（90°）大，但比平角（180°）小。','90° 剛好是直角，不算鈍角；180° 是平角，也不算。','一個一個檢查：大於 90° 並且小於 180°，才算一個。'];},
@@ -863,6 +955,17 @@ var HP={
    base[k]=function(){return cfg()[id].hard?h[k].apply(this,arguments):(b?b.apply(this,arguments):undefined);};});
   (function(orig){Object.defineProperty(base,'title',{get:function(){return (cfg()[id]&&cfg()[id].hard)?h.title:orig;},configurable:true});})(base.title);});
 })();
+function pairFig(a,b,i){
+ var rd=function(z){return z*Math.PI/180;},vx=70,vy=62,L=52,r=20,ex=vx+L*Math.cos(rd(a)),ey=vy-L*Math.sin(rd(a)),ax=vx+r*Math.cos(rd(a)),ay=vy-r*Math.sin(rd(a)),r2=14,bx=vx+r2*Math.cos(rd(a)),by=vy-r2*Math.sin(rd(a)),d=(i*0.5).toFixed(1);
+ var arcA=a===90?'<path class="pa-a" d="M'+(vx+11)+' '+vy+'V'+(vy-11)+'H'+vx+'"/>':'<path class="pa-a" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'"/>';
+ var arcB='<path class="pa-b" style="animation-delay:'+(+d+.6)+'s" d="M'+bx.toFixed(1)+' '+by.toFixed(1)+'A'+r2+' '+r2+' 0 0 0 '+(vx-r2)+' '+vy+'"/>';
+ var lx=function(m){return (vx+34*Math.cos(rd(m))).toFixed(1);},ly=function(m){return (vy-34*Math.sin(rd(m))+4).toFixed(1);};
+ return '<div class="pair" style="animation-delay:'+d+'s"><svg viewBox="0 0 140 80" aria-hidden="true">'+
+  '<path class="pa-r" d="M'+vx+' '+vy+'H'+(vx+L)+'"/><path class="pa-r" d="M'+vx+' '+vy+'L'+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>'+arcA+
+  '<path class="pa-l" style="animation-delay:'+(+d+.4)+'s" d="M'+vx+' '+vy+'H'+(vx-L)+'"/>'+arcB+
+  '<text class="pa-t a" x="'+lx(a/2)+'" y="'+ly(a/2)+'">'+a+'°</text><text class="pa-t b" style="animation-delay:'+(+d+.6)+'s" x="'+lx(a+b/2)+'" y="'+ly(a+b/2)+'">'+b+'°</text></svg>'+
+  '<b style="animation-delay:'+(+d+.9)+'s">'+a+'° + '+b+'° = 180°</b></div>';
+}
 var KPH={
  p11:kp('互補的角','<p>兩個角加起來是 <b>180°</b>（平角）就叫<b>互補</b>。看到一個角，想「180 減它」，再去找另一個角。</p>'),
  p13:kp('倍數與內角和','<p>三角形三個內角加起來是 <b>180°</b>。遇到「幾倍」，先把最小的角當 1 份，算出總共幾份，再用 180 去除。</p>'),
@@ -906,6 +1009,7 @@ var GATES={
  g5:{eyebrow:'關卡五・莎草紙書房',title:'單位與比例尺',lede:'書記官的紙草書記錄了長度、容量和地圖。解開三道謎題，書櫃才會打開。',puz:['p51','p52','p53'],locks:['L5'],bonus:'b5',next:'final',nextLbl:'前往最終關',note:'腕尺是古埃及的長度單位，金字塔的底邊就是用腕尺量出來的。'},
  final:{eyebrow:'最終關・金字塔內室',title:'合成第二道鑰匙',lede:'五塊碎片放在一起，浮現一座加法金字塔。',puz:['pf'],locks:['LF'],next:'end',nextLbl:'取得第二道金字塔鑰匙'}
 };
+if(DEMO){GATES.g1.next='trial';GATES.g1.nextLbl='完成試玩';}
 function mirOk(){var e=mirExpect(),m=S.mir||[],i;for(i=0;i<e.length;i++)if(!!m[i]!==e[i])return false;return true;}
 
 /* ---------- views ---------- */
@@ -915,7 +1019,7 @@ function gateDone(st){var G=GATES[st];if(st==='warm')return !!S.solved.w0;return
 
 function puzCard(id){
  var p=P[id];
- if(S.solved[id])return '<section class="card solved"><span class="check" aria-hidden="true">✓</span><div><h3>'+p.title+'</h3><p>'+dyn(p.done)+(S.solved[id]==='pharaoh'?'（法老恩賜）':'')+'</p>'+(p.explain?'<details><summary>看詳解</summary>'+dyn(p.explain)+'</details>':'')+'</div></section>';
+ if(S.solved[id])return '<section class="card solved"><span class="check" aria-hidden="true">✓</span><div><h3>'+p.title+'</h3><p>'+dyn(p.done)+(S.solved[id]==='pharaoh'?'（法老恩賜）':'')+'</p>'+(p.solvedFig?dyn(p.solvedFig):'')+(p.explain?'<details><summary>看詳解</summary>'+dyn(p.explain)+'</details>':'')+'</div></section>';
  var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+kpOf(id)+(LOW()&&SCF[id]?scBody(id,p.body()):p.body());
  if(!p.submit||p.submit())h+='<div class="row sclock'+(scPending(id)?' locked':'')+'"><button class="btn" data-act="submit" data-id="'+id+'">送出答案</button></div>';
  h+='<div class="fb" role="status" aria-live="polite"></div>';
@@ -965,7 +1069,7 @@ function introView(){
  '<div class="rules"><p>全程共 17 道必解題，每題 <b>+5 分</b>；</p><p>選修加分題每題 <b>+2 分</b>；用一張提示券 <b>−1 分</b>；</p><p>拆開法老恩賜（全隊只有 1 次，直接看答案）<b>−3 分</b>。</p></div>'+
  '<div class="field"><label for="team">隊名</label><input type="text" id="team" maxlength="20" placeholder="例如：金字塔探險隊" value="'+esc(S.team)+'"></div>'+
  '<div class="field"><label>難度</label><div class="levels">'+lv+'</div></div>'+
- '<div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-act="start">開始探險</button></div></section>';
+ '<div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-act="start">開始探險</button><button class="btn ghost" data-act="story">再看一次劇情</button></div></section>';
 }
 function endView(){
  var t=fmt(S.elapsed),b=0;for(var k in S.bonus)if(S.bonus[k])b++;
@@ -975,6 +1079,14 @@ function endView(){
  '<p class="note">把下面的回報給關主：</p><textarea class="rep" id="rep" readonly>'+esc(rep)+'</textarea><div class="row" style="justify-content:center"><button class="btn" data-act="copy">複製回報</button></div><div class="fb" id="cpfb" role="status"></div></section>'+
  '<section class="card"><h3>五關背後的數學</h3><ul class="recap"><li>角度：銳角、直角、鈍角，三角形內角和是 180°，時鐘上的角。</li><li>周長與面積：長方形、正方形與 L 形的周長和面積。</li><li>對稱：對稱軸的數量、旋轉對稱與鏡射。</li><li>立體圖形：面、邊、頂點、展開圖與方塊堆疊。</li><li>單位與比例尺：公分、公尺、公升、毫升的換算，以及比例尺。</li></ul></section>'+
  '<div class="row" style="justify-content:center"><button class="btn ghost" data-act="restart">'+(S.confirmR?'確定重來？再按一次':'重新開始')+'</button></div>';
+}
+function trialView(){
+ var lk=[['river','關卡二・尼羅河','周長與面積'],['star','關卡三・星辰壁畫','對稱與旋轉'],['obelisk','關卡四・方尖碑','立體圖形'],['scroll','關卡五・莎草紙書房','單位與比例尺'],['key','最終關・金字塔內室','加法金字塔，合成第二道鑰匙']],li='';
+ lk.forEach(function(x){li+='<li style="display:flex;gap:10px;align-items:center;padding:6px 0">'+ic(FR[x[0]]?FR[x[0]].ic:x[0],26)+'<span><b>'+x[1]+'</b>　'+x[2]+'</span><span style="margin-left:auto" aria-label="未開放">🔒</span></li>';});
+ return '<div class="hero"><p class="sub">試玩版</p><h1>試玩完成</h1></div><section class="card reward"><div class="rbig">'+ic('sun',46)+'</div><h3>'+esc(S.team||'探險隊')+' 拿到了日晷碎片</h3>'+
+  '<div class="stats"><div class="stat"><b>'+fmt(S.elapsed)+'</b><span>用時</span></div><div class="stat"><b>'+score()+'</b><span>分數</span></div><div class="stat"><b>1/5</b><span>碎片</span></div></div>'+
+  '<p class="note">試玩版只開放暖身和關卡一。完整版還有下面這些關卡：</p><ul style="list-style:none;padding:0;margin:8px 0;text-align:left">'+li+'</ul>'+
+  '<div class="row" style="justify-content:center"><button class="btn" data-act="trialAgain">重新試玩</button></div></section>';
 }
 function hud(){
  var steps='',cur=STAGES.indexOf(S.stage);
@@ -988,6 +1100,7 @@ function render(){
  var h;
  if(S.stage==='intro')h=introView();
  else if(S.stage==='end')h=endView();
+ else if(S.stage==='trial')h=trialView();
  else if(!S.running)h=hud()+'<section class="card reward" style="margin-top:24px"><h3>休息中</h3><p class="note">計時已暫停。準備好了就繼續。</p><button class="btn" data-act="pause">繼續探險</button></section>';
  else h=hud()+gateView(S.stage);
  $('#app').innerHTML=h;wbSync();
@@ -1120,7 +1233,7 @@ function demoJump(stage,level){
  render();window.scrollTo(0,0);
 }
 function demoPanel(){
- var lv=[['low','低年級'],['mid','中年級'],['high','高年級']],st=[['intro','主頁']].concat(DM_ORDER.map(function(k){return [k,STEPLBL[k]];}));
+ var lv=[['low','低年級'],['mid','中年級'],['high','高年級']],st=[['intro','主頁']].concat(DM_ORDER.slice(0,2).map(function(k){return [k,STEPLBL[k]];}));
  var h='<div class="dm-h"><b>試玩工具</b><button type="button" data-d="close">關閉</button></div><p class="dm-s">難度（切換會重新開始這一關）</p><div class="dm-r">';
  lv.forEach(function(x){h+='<button type="button" data-d="lv" data-v="'+x[0]+'"'+(S.level===x[0]?' class="on"':'')+'>'+x[1]+'</button>';});
  h+='</div><p class="dm-s">跳到關卡（前面的關卡會自動算完成）</p><div class="dm-r">';
@@ -1180,7 +1293,7 @@ function showFinale(cb){
 var ACT={
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
  pause:function(){S.running=!S.running;last=Date.now();render();},
- go:function(id,v){var fin=(v==='end'&&S.stage==='final');S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(fin&&!finEl)showFinale();if(v==='g2'&&!S.seen2){S.seen2=true;save();showBoxIntro();}},
+ go:function(id,v){var fin=(v==='end'&&S.stage==='final');S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(fin&&!finEl)showFinale(function(){playScene('end');});else if(SCN[v])playScene(v,(v==='g2'&&!S.seen2)?function(){S.seen2=true;save();showBoxIntro();}:null);},
  scstep:function(id,v,b){var st=SCF[id](),n=scState(id),c=b.closest('.puz'),i=c.querySelector('.sc-s.cur input');if(!i)return;
   if(norm(i.value)===st[n].a){S.sc[id]=n+1;save();sfx('ok');render();}else toast(b,'再想想看，也可以用提示券。',false);},
  submit:function(id,v,b){var p=P[id],c=b.closest('.puz'),vv=vals(c);
@@ -1211,7 +1324,9 @@ var ACT={
   if(bad){toast(b,'底層沒問題，往上相加時有地方不對（紅框）。',false);return;}
   solve('pf','ok');},
  mute:function(){S.mute=!S.mute;render();},
- open:function(id){var L=LOCKS[id];S.opened[id]=true;if(L.frag)S.frags[L.frag]=true;render();if(gateDone(S.stage))stageClear(S.stage);else celebrate('開鎖成功！',L.frag?'取得'+FR[L.frag].name:'','unlock');},
+ trialAgain:function(){var m=S.mute;S=fresh();S.mute=m;render();window.scrollTo(0,0);},
+ story:function(){showStory();},
+ open:function(id){var L=LOCKS[id];S.opened[id]=true;if(L.frag)S.frags[L.frag]=true;render();if(DEMO&&S.stage==='g1'&&gateDone('g1')){clearTimeout(ct);cele.hidden=true;S.frags.sun=true;showTrialWin(function(){S.stage='trial';S.confirmP=null;render();window.scrollTo(0,0);playScene('trial');});}else if(gateDone(S.stage))stageClear(S.stage);else celebrate('開鎖成功！',L.frag?'取得'+FR[L.frag].name:'','unlock');},
  copy:function(){var t=$('#rep'),f=$('#cpfb');var done=function(m){f.textContent=m;f.className='fb ok';};
   try{navigator.clipboard.writeText(t.value).then(function(){done('已複製。');},function(){t.select();done('請長按文字複製。');});}catch(e){t.select();done('請長按文字複製。');}},
  home:function(){if(!S.confirmH){S.confirmH=true;render();clearTimeout(ht);ht=setTimeout(function(){if(S.confirmH){S.confirmH=false;render();}},4000);return;}
@@ -1223,7 +1338,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.ma
 
 /* ---------- timer ---------- */
 var last=Date.now(),tick=0;
-setInterval(function(){var n=Date.now();if(S.running&&S.stage!=='intro'&&S.stage!=='end'){S.elapsed+=n-last;var c=document.getElementById('clock');if(c)c.textContent=fmt(S.elapsed);if(++tick%5===0)save();}last=n;},1000);
+setInterval(function(){var n=Date.now();if(S.running&&!stEl&&S.stage!=='intro'&&S.stage!=='end'&&S.stage!=='trial'){S.elapsed+=n-last;var c=document.getElementById('clock');if(c)c.textContent=fmt(S.elapsed);if(++tick%5===0)save();}last=n;},1000);
 document.addEventListener('visibilitychange',function(){last=Date.now();});
 
 render();
@@ -1243,9 +1358,226 @@ function showOpening(){
  el.querySelectorAll('.opg .ic').forEach(function(n){n.style.animationDelay=n.parentNode.style.animationDelay;});
  document.body.appendChild(el);
  var done=false;function close(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},700);}
- el.addEventListener('click',function(e){var t=e.target.closest('[data-op]');if(t)close();});
+ el.addEventListener('click',function(e){var t=e.target.closest('[data-op]');if(t){close();showStory();}});
  var go=el.querySelector('.op-go');setTimeout(function(){try{go.focus({preventScroll:true});}catch(e){}},6900);
 }
+
+/* ---------- story cutscene (characters) ---------- */
+var stEl=null;
+var PROLOGUE={ch:'序章・測量室',puzzle:'order',focusTeam:true,lines:[
+  {who:'emma',t:'各位隊員！第一道鑰匙打開了石門……哇，這裡是一間刻滿刻度的測量室。',fx:'emma'},
+  {who:'mia',t:'喵！我是米亞，博士的探險貓。你們看，牆上的符號在發光耶！',fx:'mia'},
+  {who:'nubi',t:'是誰闖進了我的測量室？我是建築師努比，這座金字塔的每一塊石頭都是我量出來的。',fx:'nubi'},
+  {who:'nubi',t:'「不懂圖形與測量的人，不得前進。」我留下五道關卡：角度、周長與面積、對稱、立體圖形，還有單位與比例尺。',fx:'glyphs'},
+  {who:'nubi',t:'每通過一關，就能拿到一塊鑰匙碎片。五塊碎片合起來，就是第二道金字塔鑰匙。'},
+  {who:'emma',t:'聽到了嗎？我們要靠數學闖過五道門！大家分工合作：一人讀題、一人畫圖、一人計算、一人檢查。'},
+  {who:'mia',t:'卡住的時候可以用提示券喔！不過每用一張會扣 1 分，先自己想想看。'},
+  {who:'nubi',t:'想證明你們有資格進來，就照關卡的順序，點亮石門上的五個符號吧。',fx:'puzzle'}
+ ]};
+function showStory(o){
+ o=o||PROLOGUE;
+ if(stEl)return;
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ var NAMES={emma:'艾瑪博士',mia:'探險貓米亞',nubi:'建築師努比',sys:'任務'};
+ var PITCH={emma:520,mia:880,nubi:300};
+ var ORDER=['sun','river','star','obelisk','scroll'];
+ var SHOW=['star','sun','scroll','river','obelisk'];
+ var LINES=o.lines;
+ var bricks='',r,c;
+ for(r=-4;r<9;r++){bricks+='<path class="s-brick" d="M0 '+(r*28)+'H400"/>';for(c=0;c<9;c++)bricks+='<path class="s-brick" d="M'+(c*50+(r%2?25:0))+' '+(r*28)+'V'+(r*28+28)+'"/>';}
+ var frieze='<rect x="0" y="-82" width="400" height="34" fill="#1F3463" stroke="#A98230" stroke-width="2"/>',fz=['eye','ankh','scarab','lotus','sun','eye','ankh','scarab','lotus','sun'];
+ fz.forEach(function(n,i){frieze+='<svg class="ic" x="'+(i*40+9)+'" y="-76" width="22" height="22" viewBox="0 0 32 32" style="color:#A98230"><use href="#g-'+n+'"/></svg>';});
+ var gx=[140,170,200,230,260],gl='';
+ SHOW.forEach(function(k,i){gl+='<g class="st-g" data-k="'+k+'" role="button" aria-label="'+FR[k].name+'"><circle cx="'+gx[i]+'" cy="60" r="13"/><svg class="ic" x="'+(gx[i]-10)+'" y="50" width="20" height="20" viewBox="0 0 32 32">'+ic(FR[k].ic,20).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</svg></g>';});
+ var emma='<g transform="translate(-24,0)"><g id="stEmma" class="ch ch-in off"><g class="bob">'+
+  '<ellipse class="s-torchglow" cx="112" cy="122" rx="46" ry="46"/>'+
+  '<rect x="63" y="214" width="9" height="34" fill="#6b4f2a"/><rect x="78" y="214" width="9" height="34" fill="#6b4f2a"/>'+
+  '<rect x="60" y="244" width="14" height="7" rx="2" fill="#3b2a16"/><rect x="76" y="244" width="14" height="7" rx="2" fill="#3b2a16"/>'+
+  '<path d="M60 158Q55 148 64 150L86 150Q95 148 90 158Z" fill="#5a3a1c"/>'+
+  '<rect x="57" y="156" width="36" height="62" rx="9" fill="#C9A66B"/><rect x="57" y="204" width="36" height="5" fill="#6b4f2a"/>'+
+  '<path d="M60 160L90 206" stroke="#6b4f2a" stroke-width="3"/><rect x="82" y="200" width="14" height="12" rx="2" fill="#8a6a3a"/>'+
+  '<path d="M58 168L48 198" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/><path d="M92 168L108 150" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/>'+
+  '<path d="M106 158L113 124" stroke="#6b4f2a" stroke-width="5" stroke-linecap="round"/>'+
+  '<path class="flame" d="M112 106Q122 116 117 124Q113 129 108 125Q102 118 112 106Z" fill="#E3B455"/>'+
+  '<path d="M60 136Q54 160 64 166" stroke="#5a3a1c" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="75" cy="138" r="17" fill="#F2C9A0"/>'+
+  '<g class="blink" style="transform-origin:75px 140px"><circle cx="69" cy="140" r="2" fill="#2a1a0a"/><circle cx="81" cy="140" r="2" fill="#2a1a0a"/></g>'+
+  '<circle cx="69" cy="140" r="5" fill="none" stroke="#2a1a0a" stroke-width="1.4"/><circle cx="81" cy="140" r="5" fill="none" stroke="#2a1a0a" stroke-width="1.4"/><path d="M74 140H76" stroke="#2a1a0a" stroke-width="1.4"/>'+
+  '<path d="M70 148Q75 153 80 148" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+  '<path d="M53 126Q75 96 97 126Z" fill="#E8D7A8"/><ellipse cx="75" cy="126" rx="27" ry="5" fill="#d8c48e"/><path d="M56 121H94" stroke="#A98230" stroke-width="3"/>'+
+  '</g></g></g>';
+ var mia='<g transform="translate(-16,0)"><g id="stMia" class="ch ch-in off"><g class="bob">'+
+  '<path class="tail" d="M116 236Q100 230 104 212Q106 204 112 206" stroke="#3a4770" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<ellipse cx="130" cy="238" rx="17" ry="12" fill="#3a4770"/><rect x="120" y="242" width="6" height="9" rx="3" fill="#3a4770"/><rect x="136" y="242" width="6" height="9" rx="3" fill="#3a4770"/>'+
+  '<polygon points="134,212 137,198 144,210" fill="#3a4770"/><polygon points="146,210 152,197 155,212" fill="#3a4770"/>'+
+  '<circle cx="144" cy="219" r="12" fill="#3a4770" stroke="rgba(240,228,198,.35)" stroke-width="1"/>'+
+  '<g class="blink" style="transform-origin:144px 218px"><ellipse cx="139.5" cy="218" rx="2.6" ry="3.4" fill="#E3B455"/><ellipse cx="148.5" cy="218" rx="2.6" ry="3.4" fill="#E3B455"/><rect x="139" y="216" width="1.1" height="4" fill="#111"/><rect x="148" y="216" width="1.1" height="4" fill="#111"/></g>'+
+  '<path d="M142 224L144 226L146 224" stroke="#F0E4C6" stroke-width="1.2" fill="none"/>'+
+  '<path d="M133 229Q144 233 155 229" stroke="#E3B455" stroke-width="3" fill="none"/><circle cx="144" cy="233" r="2.5" fill="#55C7B9"/>'+
+  '</g></g></g>';
+ var nubi='<g id="stNubi" class="ch off"><g class="nubi-float"><g class="bob">'+
+  '<ellipse cx="320" cy="252" rx="26" ry="4" fill="rgba(85,199,185,.25)"/>'+
+  '<path d="M300 246L340 246L333 168L307 168Z" fill="rgba(85,199,185,.28)" stroke="#55C7B9" stroke-width="2"/>'+
+  '<path d="M306 182H334" stroke="#E3B455" stroke-width="4"/><path d="M304 196H336" stroke="rgba(227,180,85,.5)" stroke-width="2"/>'+
+  '<path d="M342 120V250" stroke="#E3B455" stroke-width="4" stroke-linecap="round"/><path d="M342 140h6M342 160h6M342 180h6M342 200h6M342 220h6" stroke="#E3B455" stroke-width="2"/>'+
+  '<path d="M334 178L342 168" stroke="rgba(240,228,198,.7)" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="M300 140Q320 112 340 140L346 176L334 172L320 160L306 172L294 176Z" fill="rgba(85,199,185,.35)" stroke="#55C7B9" stroke-width="2"/>'+
+  '<path d="M298 152L304 150M297 162L304 158M342 152L336 150M343 162L336 158" stroke="#E3B455" stroke-width="2.5"/>'+
+  '<circle cx="320" cy="146" r="14" fill="rgba(240,228,198,.55)"/>'+
+  '<path d="M304 132Q320 122 336 132" stroke="#E3B455" stroke-width="4" fill="none"/>'+
+  '<g class="blink" style="transform-origin:320px 145px"><path d="M312 144h5M323 144h5" stroke="#0D1730" stroke-width="2.4" stroke-linecap="round"/></g>'+
+  '<path d="M315 152Q320 155 325 152" stroke="#0D1730" stroke-width="1.6" fill="none"/><rect x="317" y="158" width="6" height="9" rx="2" fill="#E3B455"/>'+
+  '</g></g></g>';
+ var scene='<svg viewBox="0 -110 400 370" preserveAspectRatio="xMidYMax meet" aria-hidden="false" role="img" aria-label="測量室的石門">'+
+  '<rect class="s-wall" x="0" y="-110" width="400" height="362"/>'+bricks+frieze+
+  '<rect class="s-behind" x="150" y="90" width="100" height="160"/>'+
+  '<g class="s-rays"><polygon points="150,250 250,250 330,260 70,260" fill="rgba(255,241,196,.35)"/><polygon points="160,90 240,90 300,0 100,0" fill="rgba(255,241,196,.12)"/></g>'+
+  '<g class="s-dl"><rect class="s-door" x="150" y="90" width="50" height="160"/><path class="s-dline" d="M158 120H192M158 150H192M158 180H192M158 210H192"/></g>'+
+  '<g class="s-dr"><rect class="s-door" x="200" y="90" width="50" height="160"/><path class="s-dline" d="M208 120H242M208 150H242M208 180H242M208 210H242"/></g>'+
+  '<rect class="s-lint" x="120" y="40" width="160" height="40" rx="6"/>'+gl+
+  '<rect class="s-floor" x="0" y="250" width="400" height="10"/>'+nubi+mia+emma+'</svg>';
+ var el=document.createElement('div');el.id='story';el.setAttribute('role','dialog');el.setAttribute('aria-label','前導劇情');
+ el.innerHTML='<div class="st-top"><span class="st-ch">'+o.ch+'</span><button class="st-skip" type="button" data-st="skip">略過劇情</button></div><div class="st-stage">'+scene+'</div>'+
+  '<div class="st-box" tabindex="0" role="button" aria-live="polite" data-st="next"><span class="st-name"></span><p class="st-txt"></p><div class="st-order" hidden></div><span class="st-more">點一下繼續 ▼</span></div>';
+ document.body.appendChild(el);stEl=el;
+ if(o.open)el.classList.add('open');
+ (o.lit||[]).forEach(function(k){var g=el.querySelector('.st-g[data-k="'+k+'"]');if(g)g.classList.add('show','lit');});
+ if(o.enter==='all'){['#stEmma','#stMia','#stNubi'].forEach(function(q,i){setTimeout(function(){var g=el.querySelector(q);if(g)g.classList.remove('off');},reduce?0:120+i*260);});el.querySelectorAll('.st-g').forEach(function(g){g.classList.add('show');});}
+ var box=el.querySelector('.st-box'),nm=el.querySelector('.st-name'),tx=el.querySelector('.st-txt'),more=el.querySelector('.st-more'),ord=el.querySelector('.st-order');
+ var idx=-1,typing=null,full='',mode='talk',got=0,finished=false;
+ function who(w){['emma','mia','nubi'].forEach(function(k){var g=el.querySelector('#st'+k.charAt(0).toUpperCase()+k.slice(1));if(g)g.classList.toggle('talk',k===w);});}
+ function say(w,t){clearInterval(typing);nm.className='st-name '+w;nm.textContent=NAMES[w];who(w);full=t;
+  if(reduce){tx.textContent=t;more.hidden=!(mode==='talk'||mode==='end');return;}
+  var i=0;tx.textContent='';more.hidden=true;
+  typing=setInterval(function(){i++;tx.textContent=full.slice(0,i);if(PITCH[w]&&i%3===0)tone(PITCH[w]+(i%2)*40,0,.05,'triangle',.025);if(i>=full.length){clearInterval(typing);typing=null;more.hidden=!(mode==='talk'||mode==='end');}},38);}
+ function fx(k){
+  if(k==='emma')el.querySelector('#stEmma').classList.remove('off');
+  if(k==='mia'){el.querySelector('#stMia').classList.remove('off');tone(1200,0,.08,'sine',.05);tone(1500,.09,.1,'sine',.05);}
+  if(k==='nubi'){el.querySelector('#stNubi').classList.remove('off');sfx('whoosh');}
+  if(k==='glyphs'){el.querySelectorAll('.st-g').forEach(function(g,i){setTimeout(function(){g.classList.add('show');tone(660+i*110,0,.12,'triangle',.06);},i*220);});}
+  if(k==='puzzle'){mode='puzzle';el.querySelectorAll('.st-g').forEach(function(g){if(g.classList.contains('lit'))return;g.classList.add('show','act');g.setAttribute('tabindex','0');});if(o.puzzle==='order')drawOrder();else{ord.hidden=false;ord.textContent=o.hint||'';}}
+ }
+ function drawOrder(){ord.hidden=false;ord.innerHTML='順序：'+ORDER.map(function(k,i){return '<span class="'+(i<got?'ok':'')+'">'+(i?'→':'')+ic(FR[k].ic,18)+FR[k].name.replace('碎片','')+'</span>';}).join('');}
+ function next(){
+  if(finished)return;
+  if(typing){clearInterval(typing);typing=null;tx.textContent=full;more.hidden=!(mode==='talk'||mode==='end');return;}
+  if(mode!=='talk')return;
+  idx++;
+  if(idx>=LINES.length){if(!o.puzzle)close();return;}
+  var L=LINES[idx];if(L.fx)fx(L.fx);
+  if(idx===0&&!L.fx)fx('emma');
+  say(L.who,L.t);
+  if(mode==='puzzle'){more.hidden=true;}
+ }
+ function tapGlyph(g){
+  if(mode!=='puzzle'||g.classList.contains('lit'))return;
+  var k=g.dataset.k;
+  if(o.puzzle==='one'){if(k===o.target){g.classList.add('lit');g.classList.remove('act');tone(784,0,.3,'triangle',.1);mode='done';openDoor();}else{g.classList.remove('no');void g.getBoundingClientRect();g.classList.add('no');sfx('bad');say('mia',o.wrong||'喵？不是這個符號。');}return;}
+  if(o.puzzle==='all'){g.classList.add('lit');g.classList.remove('act');tone(523+got*120,0,.25,'triangle',.1);got++;if(!el.querySelector('.st-g.act')){mode='done';openDoor();}return;}
+  if(k===ORDER[got]){g.classList.add('lit');g.classList.remove('act');tone(523+got*120,0,.25,'triangle',.1);got++;drawOrder();
+   if(got===ORDER.length){mode='done';openDoor();}
+   else if(got===1)say('mia','對了！下一個是「'+FR[ORDER[got]].name.replace('碎片','')+'」……就是關卡二。');}
+  else{g.classList.remove('no');void g.getBoundingClientRect();g.classList.add('no');sfx('bad');say('mia','喵？不是這個。關卡'+'一二三四五'.charAt(got)+'是「'+FR[ORDER[got]].name.replace('碎片','')+'」，找找看它的符號。');}
+ }
+ function openDoor(){
+  sfx('unlock');setTimeout(function(){sfx('clear');},500);
+  el.classList.add('open');ord.hidden=true;
+  ord.hidden=true;say(o.endWho||'emma',o.endLine||'門開了！帶上你們的探險包，出發吧！');
+  more.hidden=false;more.textContent=o.endBtn||'點一下開始探險 ▶';mode='end';
+ }
+ function close(){if(finished)return;finished=true;clearInterval(typing);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);stEl=null;if(o.focusTeam){var t=document.getElementById('team');if(t)try{t.focus({preventScroll:true});}catch(e){}}if(o.onDone)try{o.onDone();}catch(e){}},650);}
+ el.addEventListener('click',function(e){
+  var s=e.target.closest('[data-st]'),g=e.target.closest('.st-g');
+  if(s&&s.dataset.st==='skip'){close();return;}
+  if(g){tapGlyph(g);return;}
+  if(mode==='end'&&!typing){close();return;}
+  if(e.target.closest('.st-box')||e.target.closest('.st-stage'))next();
+ });
+ el.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){close();return;}
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  var g=e.target.closest&&e.target.closest('.st-g');e.preventDefault();
+  if(g){tapGlyph(g);return;}
+  if(mode==='end'&&!typing){close();return;}
+  next();
+ });
+ next();
+ setTimeout(function(){try{box.focus({preventScroll:true});}catch(e){}},300);
+}
+
+var SCN={
+ g1:{ch:'第一章・日晷神殿',enter:'all',puzzle:'one',target:'sun',hint:'點亮「日晷」的符號（太陽）',wrong:'喵？這不是日晷。日晷靠太陽的影子看時間，找找太陽的符號！',endLine:'日晷神殿的門開了！準備好量角度了嗎？',endBtn:'點一下進入關卡一 ▶',lines:[
+  {who:'emma',t:'第一個箱子打開了！大家看，前面那座神殿的地上，有一個巨大的日晷。'},
+  {who:'nubi',t:'日晷靠影子的「角度」來看時間。看懂角度的人，才拿得到日晷碎片。'},
+  {who:'mia',t:'角度我知道！直角就是 90 度，就像我坐得直直的樣子，喵。'},
+  {who:'nubi',t:'那就點亮日晷的符號，打開第一道門吧。',fx:'puzzle'}]},
+ g2:{ch:'第二章・尼羅河',enter:'all',puzzle:'one',target:'river',hint:'點亮「尼羅河」的符號（水波）',wrong:'喵？尼羅河是一條大河，找找水波的符號！',endLine:'河邊的門開了！這一關有兩個箱子，要一個一個打開。',endBtn:'點一下進入關卡二 ▶',lines:[
+  {who:'mia',t:'喵！日晷碎片好亮，我可以玩一下嗎？'},
+  {who:'emma',t:'米亞，那是鑰匙的一部分，要收好！我們已經聽到河水的聲音了。'},
+  {who:'nubi',t:'尼羅河每年都會淹過農田。水退了以後，大家要重新量出每塊田的「周長」和「面積」。'},
+  {who:'emma',t:'這一關有兩個箱子：先打開箱 A，箱 B 的題目就藏在箱 A 裡面。'},
+  {who:'nubi',t:'點亮尼羅河的符號，到河邊去吧。',fx:'puzzle'}]},
+ g3:{ch:'第三章・星辰壁畫',enter:'all',puzzle:'one',target:'star',hint:'點亮「星辰」的符號（星星）',wrong:'喵？要找的是天上的星星！',endLine:'壁畫的門開了！仔細看看哪裡左右一樣。',endBtn:'點一下進入關卡三 ▶',lines:[
+  {who:'emma',t:'兩個箱子都打開了，尼羅河碎片到手！'},
+  {who:'nubi',t:'抬頭看。星辰壁畫上的圖案左右相映，有些還會繞著中心旋轉。'},
+  {who:'mia',t:'我照鏡子的時候，左邊的耳朵會跑到右邊耶！'},
+  {who:'emma',t:'這就是「對稱」。找出對稱軸和旋轉的角度，就能拿到星辰碎片。'},
+  {who:'nubi',t:'點亮星辰的符號。',fx:'puzzle'}]},
+ g4:{ch:'第四章・方尖碑',enter:'all',puzzle:'one',target:'obelisk',hint:'點亮「方尖碑」的符號（尖尖的高塔）',wrong:'喵？方尖碑是一根又高又尖的石柱喔！',endLine:'方尖碑的門開了！把形狀在腦中轉一轉。',endBtn:'點一下進入關卡四 ▶',lines:[
+  {who:'nubi',t:'你們比我想的還厲害。前面是方尖碑，它和金字塔一樣，都是立體的。'},
+  {who:'emma',t:'這一關要數立體圖形有幾個面，還要想像展開圖能不能折成正方體。'},
+  {who:'mia',t:'想不出來的話，可以拿積木真的疊疊看，或把展開圖剪下來折折看！'},
+  {who:'nubi',t:'點亮方尖碑的符號。',fx:'puzzle'}]},
+ g5:{ch:'第五章・莎草紙書房',enter:'all',puzzle:'one',target:'scroll',hint:'點亮「莎草紙」的符號（捲起來的紙）',wrong:'喵？莎草紙是捲起來的紙卷！',endLine:'書房的門開了！記得先換成同一個單位再算。',endBtn:'點一下進入關卡五 ▶',lines:[
+  {who:'emma',t:'只剩最後一關了！這裡是書記官的莎草紙書房。'},
+  {who:'nubi',t:'古埃及人用「腕尺」量長度。書房裡有尺、有水桶，還有一張地圖。'},
+  {who:'mia',t:'公分、公尺、毫升、公升……喵，單位好多，換算的時候要小心！'},
+  {who:'nubi',t:'點亮莎草紙的符號。',fx:'puzzle'}]},
+ final:{ch:'終章・金字塔內室',enter:'all',puzzle:'all',lit:[],hint:'把五塊碎片放回石門：點亮全部五個符號',endLine:'內室的門開了！最後的加法金字塔，大家一起來！',endBtn:'點一下進入最終關 ▶',lines:[
+  {who:'mia',t:'五塊碎片都到齊了！它們在發光耶！'},
+  {who:'nubi',t:'每塊碎片背面都有數字和單位。看清楚單位，才知道它要放在金字塔底層的哪一格。'},
+  {who:'emma',t:'放好以後，一層一層往上加，最上面那格就是寶箱的密碼。'},
+  {who:'nubi',t:'先把五塊碎片放回石門上吧。',fx:'puzzle'}]},
+ trial:{ch:'試玩結束',enter:'all',lines:[
+  {who:'nubi',t:'你們通過了日晷神殿，拿到第一塊鑰匙碎片。'},
+  {who:'mia',t:'喵！後面還有四道門，好想繼續闖喔！'},
+  {who:'emma',t:'試玩版就到這裡。完整版還有尼羅河、星辰壁畫、方尖碑和莎草紙書房，等你們在寒假營隊一起來挑戰！'}]},
+ end:{ch:'尾聲',enter:'all',open:true,lit:['sun','river','star','obelisk','scroll'],lines:[
+  {who:'nubi',t:'第二道金字塔鑰匙……你們真的做到了。你們是懂得圖形與測量的人。'},
+  {who:'emma',t:'太棒了！今天我們用了角度、周長與面積、對稱、立體圖形，還有單位換算。'},
+  {who:'mia',t:'喵！那下一道門後面，會有什麼呢？'},
+  {who:'nubi',t:'金字塔裡還有更深的祕密。我們下一次見。'}]}
+};
+function sceneLit(v){var all=['sun','river','star','obelisk','scroll'],r=[];all.forEach(function(k){if(S.frags[k])r.push(k);});return r;}
+function playScene(v,after){var o={},k;for(k in SCN[v])o[k]=SCN[v][k];if(!o.lit)o.lit=sceneLit();o.onDone=after||null;showStory(o);}
+
+function showTrialWin(cb){
+ var st='',cf='',i,cols=['#E3B455','#55C7B9','#F0E4C6','#EE8274','#8fb3ff'];
+ for(i=0;i<40;i++)st+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*3).toFixed(1)+'s"></i>';
+ for(i=0;i<70;i++)cf+='<i class="cf" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--d:'+(1+Math.random()*4).toFixed(1)+'s;--t:'+(3+Math.random()*3).toFixed(1)+'s;--dx:'+Math.round(Math.random()*160-80)+'px;--r:'+Math.round(Math.random()*900-450)+'deg"></i>';
+ var head=function(f,body){return '<svg viewBox="0 0 80 70" aria-hidden="true">'+body+'</svg>';};
+ var cast='<svg viewBox="40 95 80 160" aria-hidden="true" style="width:min(14vmin,64px)"><g>'+
+  '<rect x="63" y="214" width="9" height="34" fill="#6b4f2a"/><rect x="78" y="214" width="9" height="34" fill="#6b4f2a"/><rect x="57" y="156" width="36" height="62" rx="9" fill="#C9A66B"/>'+
+  '<path d="M58 168L44 140" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/><path d="M92 168L106 140" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/>'+
+  '<circle cx="75" cy="138" r="17" fill="#F2C9A0"/><circle cx="69" cy="140" r="2" fill="#2a1a0a"/><circle cx="81" cy="140" r="2" fill="#2a1a0a"/><path d="M68 147Q75 155 82 147" stroke="#8a3b2a" stroke-width="2.2" fill="none"/>'+
+  '<path d="M53 126Q75 96 97 126Z" fill="#E8D7A8"/><ellipse cx="75" cy="126" rx="27" ry="5" fill="#d8c48e"/></g></svg>'+
+  '<svg viewBox="110 190 50 66" aria-hidden="true" style="width:min(11vmin,50px)"><g><ellipse cx="130" cy="238" rx="17" ry="12" fill="#3a4770"/><polygon points="134,212 137,198 144,210" fill="#3a4770"/><polygon points="146,210 152,197 155,212" fill="#3a4770"/><circle cx="144" cy="219" r="12" fill="#3a4770"/><path d="M138 218Q140 215 142 218M147 218Q149 215 151 218" stroke="#E3B455" stroke-width="1.8" fill="none"/><path d="M133 229Q144 233 155 229" stroke="#E3B455" stroke-width="3" fill="none"/><path d="M116 236Q98 226 106 206" stroke="#3a4770" stroke-width="6" fill="none" stroke-linecap="round"/></g></svg>'+
+  '<svg viewBox="290 115 62 145" aria-hidden="true" style="width:min(14vmin,62px)"><g><path d="M300 246L340 246L333 168L307 168Z" fill="rgba(85,199,185,.35)" stroke="#55C7B9" stroke-width="2"/><path d="M342 120V250" stroke="#E3B455" stroke-width="4"/><path d="M300 140Q320 112 340 140L346 176L334 172L320 160L306 172L294 176Z" fill="rgba(85,199,185,.4)" stroke="#55C7B9" stroke-width="2"/><circle cx="320" cy="146" r="14" fill="rgba(240,228,198,.65)"/><path d="M312 145Q314.5 142 317 145M323 145Q325.5 142 328 145" stroke="#0D1730" stroke-width="2" fill="none"/><path d="M314 151Q320 156 326 151" stroke="#0D1730" stroke-width="1.6" fill="none"/></g></svg>';
+ var el=document.createElement('div');el.id='trw';el.setAttribute('role','status');
+ el.innerHTML='<div class="fstars">'+st+'</div><div class="rays"></div><div class="sunr"></div><div class="flash"></div>'+
+  '<svg class="piece" viewBox="0 0 64 64" aria-hidden="true"><polygon class="tri" points="32,5 60,57 4,57"/><svg x="19" y="26" width="26" height="26" viewBox="0 0 32 32" style="color:#0D1730"><use href="#g-sun"/></svg></svg>'+
+  '<div class="cast">'+cast+'</div>'+cf+
+  '<div class="txt"><div class="t1">試玩成功！</div><div class="t2">'+esc(S.team||'探險隊')+' 拿到了日晷碎片</div><div class="t4"><span><b>'+fmt(S.elapsed)+'</b>用時</span><span><b>'+score()+'</b>分數</span></div><div class="t5">點一下繼續</div></div>'+
+  '<button class="fskip" type="button">繼續</button>';
+ document.body.appendChild(el);
+ var T=[];function at(ms,fn){T.push(setTimeout(fn,ms));}
+ try{at(200,function(){sfx('whoosh');});at(1000,function(){[523,659,784,1047].forEach(function(f){tone(f,0,1.6,'triangle',.11);});tone(65,0,1.2,'sine',.18);});at(1500,function(){[784,988,1175,1568].forEach(function(f,j){tone(f,j*.16,.4,'triangle',.09);});});at(2400,function(){sfx('frag');});}catch(e){}
+ var done=false;function close(){if(done)return;done=true;T.forEach(clearTimeout);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},700);try{cb&&cb();}catch(e){}}
+ var ready=false;at(1200,function(){ready=true;});
+ el.addEventListener('click',function(e){if(e.target.closest('.fskip')||ready)close();});
+ at(9000,close);
+}
+
 if(S.stage==='intro')showOpening();
 })();
 </script>

@@ -468,6 +468,14 @@ body:has(#story) #demoBtn,body:has(#story) #wbBtn{display:none}
 .fig{display:flex;justify-content:center;margin:10px 0}.fig svg{max-width:100%;height:auto}
 .fl{fill:none;stroke:var(--sand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ff{fill:rgba(227,180,85,.16);stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
+.rotfig{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 4px}
+.rotfig svg{width:min(56vw,200px);height:auto}
+.rotfig .rg{transform-origin:60px 60px;transform-box:view-box}
+.rotfig .gh{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:4 3}
+.rotfig .gh.hit{stroke:var(--turq);stroke-width:2.4;stroke-dasharray:none}
+.rotfig .mk{fill:var(--turq)}
+.rotinfo{font:700 1rem var(--f-n);color:var(--sand);display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.rotinfo b{color:var(--gold)}
 .fa{fill:none;stroke:var(--turq);stroke-width:2}
 .dash{fill:none;stroke:var(--turq);stroke-width:2;stroke-dasharray:5 4}
 .ft{fill:var(--sand);font:700 13px var(--f-n);text-anchor:middle}.dim{fill:none;stroke:var(--gold);stroke-width:1.6}.dimbg{fill:var(--lapis)}.ft.dimt{fill:var(--gold);font-size:14px}.ft.s{font-size:9px}.ft.l{text-anchor:start;font-size:12px}
@@ -627,6 +635,18 @@ function a52(){var c=cfg().p52;if(c.real)return c.real/c.per;return c.cm*c.per;}
 function a53(){var c=cfg().p53;if(c.cap)return (c.cap-c.have)/c.cup;return c.total/c.cup;}
 
 /* drawing helpers */
+var ROTT=null,ROTK=0;
+function rotShape(n,step,cls){var i,s='';if(n<=8)return '<polygon class="'+cls+'" points="'+polyPts(n,48,60,60,n===4?45:0)+'"/>';for(i=0;i<n;i++)s+='<ellipse class="'+cls+'" cx="60" cy="31" rx="'+(n>16?3.8:5)+'" ry="19" transform="rotate('+(i*step)+' 60 60)"/>';return s;}
+function rotFig(){var c=cfg().p32,step=c.angle||360/c.n,n=360/step,a0=n<=8?((n===4?45:0)-90)*Math.PI/180:-Math.PI/2,r0=n<=8?48:12,mx=60+r0*Math.cos(a0),my=60+r0*Math.sin(a0);
+ clearTimeout(ROTT);ROTT=setTimeout(rotPlay,400);
+ return '<div class="rotfig"><svg viewBox="0 0 120 120" role="img" aria-label="旋轉動畫：每轉 '+step+' 度重合一次"><g class="gh" id="rotGh">'+rotShape(n,step,'')+'</g><g class="rg" id="rotG">'+rotShape(n,step,'ff')+(n<=8?'<circle class="mk" cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5"/>':'<ellipse class="mk" cx="60" cy="31" rx="'+(n>16?3.8:5)+'" ry="19"/>')+'</g><circle cx="60" cy="60" r="3" fill="var(--gold)"/></svg>'+
+ '<div class="rotinfo" aria-live="polite"><span>轉了 <b id="rotA">0°</b></span><span>重合 <b id="rotC">0</b> 次</span></div><p class="note" style="margin:0">'+(n<=8?'虛線是原來的位置，藍點跟著圖形一起轉。':'虛線是原來的位置，藍色花瓣跟著花紋一起轉。')+'</p><button class="btn ghost mini" onclick="rotPlay()">再看一次</button></div>';}
+function rotPlay(){var g=document.getElementById('rotG');if(!g)return;var c=cfg().p32,step=c.angle||360/c.n,n=360/step,gh=document.getElementById('rotGh'),A=document.getElementById('rotA'),C=document.getElementById('rotC'),dt=n>8?750:1300;
+ clearTimeout(ROTT);ROTK=0;g.style.transition='none';g.style.transform='rotate(0deg)';A.textContent='0°';C.textContent='0';gh.setAttribute('class','gh');
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){A.textContent='360°';C.textContent=''+n;return;}
+ function nx(){ROTK++;gh.setAttribute('class','gh');g.style.transition='transform '+(dt*.55/1000)+'s ease-in-out';g.style.transform='rotate('+(ROTK*step)+'deg)';
+  ROTT=setTimeout(function(){if(!document.body.contains(g))return;A.textContent=(ROTK*step)+'°';C.textContent=''+ROTK;gh.setAttribute('class','gh hit');if(ROTK<n)ROTT=setTimeout(nx,dt*.45);},dt*.6);}
+ g.getBoundingClientRect();ROTT=setTimeout(nx,300);}
 function fig(w,h,inner,lbl){return '<div class="fig"><svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" role="img" aria-label="'+(lbl||'圖形')+'">'+inner+'</svg></div>';}
 function lcg(seed){var s=seed;return function(){s=(s*9301+49297)%233280;return s/233280;};}
 function polyPts(n,r,cx,cy,rot){var p=[],i,a;for(i=0;i<n;i++){a=(rot+i*360/n-90)*Math.PI/180;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');}
@@ -827,7 +847,7 @@ var P={
   hints:function(){return ['想像把圖形對摺，兩邊要剛好重合。','正三角形 3 條、正方形 4 條、長方形 2 條、菱形 2 條。','正五邊形有 5 條，等腰三角形只有 1 條。'];},
   body:function(){return '<p>壁畫上有下面三個圖形。每個圖形的對稱軸各有幾條？把<b>全部的對稱軸加起來</b>，一共有幾條？</p><div class="angs">'+cfg().p31.shapes.map(symShape).join('')+'</div><div class="row">'+inp('p31','a','','幾條')+'</div>';},
   check:function(v){return v.a===''+a31();}},
- p32:{title:'旋轉的壁畫',min:10,
+ p32:{title:'旋轉的壁畫',min:10,solvedFig:rotFig,
   done:function(){return '最少轉 '+a32()+' 度，得到數字 '+a32();},
   explain:function(){var n=cfg().p32.n;return '正 '+n+' 邊形繞中心轉 360 ÷ '+n+' = '+a32()+' 度，就會和原來完全重合。';},
   hints:function(){var n=cfg().p32.n;return ['轉一整圈是 360 度。','正 '+n+' 邊形有 '+n+' 個一模一樣的角。','360 ÷ '+n+'。'];},
@@ -918,7 +938,7 @@ var HP={
   explain:function(){var c=cfg().p31;return c.mode==='multi'?'對稱軸不只一條的：'+c.shapes.filter(function(k){return AX[k]>1;}).map(function(k){return SHN[k]+'（'+AX[k]+' 條）';}).join('、')+'，共 '+a31()+' 個。（等腰三角形 1 條，平行四邊形 0 條。）':'同時有對稱軸、又轉 180° 會重合的：'+c.shapes.filter(function(k){return AX[k]>0&&ROT[k];}).map(function(k){return SHN[k];}).join('、')+'，共 '+a31()+' 個。（平行四邊形沒有對稱軸；正三角形、等腰三角形轉 180° 不會重合。）';},
   hints:function(){var c=cfg().p31;return c.mode==='multi'?['想像把每個圖形對摺，找出它有幾條對稱軸。','長方形 2 條、正方形 4 條、菱形 2 條、正三角形 3 條，等腰三角形 1 條，平行四邊形 0 條。','只算「對稱軸不止 1 條」的圖形。']:['要同時符合兩個條件：有對稱軸，而且轉半圈（180°）會和原來重合。','長方形、正方形、菱形、正六邊形都符合。','平行四邊形轉半圈會重合，但是找不到對稱軸；三角形轉半圈不會重合。'];},
   body:function(){var c=cfg().p31;return '<p>壁畫上有下面'+c.shapes.length+'個圖形。'+(c.mode==='multi'?'哪些圖形的<b>對稱軸不止一條</b>？一共有幾個？':'哪些圖形<b>同時</b>符合兩個條件：① 有對稱軸；② 繞中心轉 <b>180°（半圈）</b>會和原來完全重合？一共有幾個？')+'</p><div class="angs">'+c.shapes.map(symShape).join('')+'</div><div class="row">'+inp('p31','a','','幾個')+'</div>';}},
- p32:{title:'旋轉的壁畫',
+ p32:{title:'旋轉的壁畫',solvedFig:rotFig,
   done:function(){return '重合 '+a32()+' 次，得到數字 '+a32();},
   explain:function(){var c=cfg().p32;return '轉一圈 360°，每轉 '+c.angle+'° 就重合一次，360 ÷ '+c.angle+' = '+a32()+' 次（最後轉回原位那一次也算）。';},
   hints:function(){var c=cfg().p32;return ['每轉最小的角度，圖案就和原來重合一次。','轉一整圈是 360°。','360 ÷ '+c.angle+'。'];},

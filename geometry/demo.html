@@ -471,29 +471,29 @@ var CFG={
   pf:{sun:45,river:16,star:4,obelisk:8,scroll:10}},
  mid:{
   w0:{c:[3,4,2,5],circ:3},
-  p11:{angles:[35,90,120,180,100,60,150,105]},
-  p12:{h1:2,m1:0,h2:3,m2:30},
-  p13:{a:55,b:65},
-  p21:{L:8,W:5},p22:{P:28},p23:{L:8,W:6,c1:3,c2:2},
-  p31:{shapes:['eqtri','rect','square']},p32:{n:6},
-  p33:{rows:['#.#','.##','##.','.#.']},
-  p41:{q:'三角柱一共有幾個頂點？',ans:6,ex:'上、下兩個三角形底面各有 3 個頂點，共 6 個頂點。'},
-  p42:{h:[[2,3,1],[3,4,2],[1,2,3]]},
-  p43:{nets:['A','H','E','L','D']},
-  p51:{cub:6},p52:{cm:4,per:20},p53:{cup:250,total:2000,tl:'2 公升'},
+  p11:{hard:1,angles:[35,145,60,120,90,90,100,80]},
+  p12:{h1:1,m1:45,h2:3,m2:30},
+  p13:{hard:1,kind:'double',a:50},
+  p21:{hard:1,L:11,W:8,s:3},p22:{hard:1,P:40,k:3},p23:{hard:1,L:9,W:8,cuts:[[3,2],[2,2]]},
+  p31:{hard:1,mode:'multi',shapes:['rect','isotri','square','para','eqtri','rhombus']},p32:{hard:1,angle:24},
+  p33:{hard:1,edge:1,rows:['#..#','.##.','##.#','#...','.#.#']},
+  p41:{hard:1,q:'把一個正方體和一個四角錐黏在一起（四角錐的底面和正方體的一個面一樣大，剛好貼住）。這個立體一共有幾個面？',ans:9,ex:'正方體 6 個面，被貼住的 1 面看不到，剩 5 個；四角錐有 4 個三角形側面。5 + 4 = 9 個面。'},
+  p42:{expo:1,h:[[2,3,1],[3,4,2],[1,2,3]]},
+  p43:{nets:['A','H','E','L','D','M']},
+  p51:{hard:1,len:6,cubit:2},p52:{hard:1,real:240,realTxt:'240 公尺',per:20},p53:{hard:1,cap:2500,have:750,cup:250,capTxt:'2 公升 500 毫升',haveTxt:'750 毫升'},
   pf:{sun:60,river:36,star:8,obelisk:27,scroll:15}},
  high:{
   w0:{c:[4,3,5,6],circ:3},
-  p11:{angles:[89,91,90,179,180,120,200,45]},
-  p12:{h1:3,m1:0,h2:5,m2:15},
-  p13:{ratio:[1,2,3]},
-  p21:{L:12,W:7},p22:{P:36},p23:{L:10,W:8,c1:4,c2:3},
-  p31:{shapes:['isotri','rhombus','pent']},p32:{n:8},
-  p33:{rows:['#..#','.##.','##.#','#..#']},
-  p41:{q:'五角柱一共有幾個面？',ans:7,ex:'上、下 2 個五邊形底面，加上 5 個長方形側面，共 7 個面。'},
-  p42:{h:[[3,2,4,1],[2,5,3,2],[1,3,2,4]]},
-  p43:{nets:['C','F','E','G','J','M']},
-  p51:{cub:14},p52:{cm:6,per:15},p53:{cup:200,total:1800,tl:'1 公升 800 毫升'},
+  p11:{hard:1,angles:[37,143,58,122,90,90,64,116,101,79]},
+  p12:{h1:3,m1:20,h2:5,m2:35},
+  p13:{hard:1,kind:'iso2'},
+  p21:{hard:1,L:12,W:8,s:4},p22:{hard:1,P:42,d:5},p23:{hard:1,L:12,W:9,cuts:[[4,3],[3,3]]},
+  p31:{hard:1,mode:'both',shapes:['rect','para','rhombus','eqtri','hex','isotri','square']},p32:{hard:1,angle:18},
+  p33:{hard:1,edge:1,rows:['#..#.','.##.#','##.#.','#...#','.#.##','#.#.#']},
+  p41:{hard:1,q:'把一個三角柱和一個三角錐黏在一起（三角錐的底面和三角柱的一個三角形底面一樣大，剛好貼住）。這個立體一共有幾個面？',ans:7,ex:'三角柱有 5 個面，被貼住的 1 個底面看不到，剩 4 個；三角錐有 3 個三角形側面。4 + 3 = 7 個面。'},
+  p42:{expo:1,h:[[3,2,4,1],[2,5,3,2],[1,3,2,4]]},
+  p43:{nets:['C','F','E','G','J','M','B','I']},
+  p51:{hard:1,len:12,cubit:3},p52:{hard:1,real:1200,realTxt:'1.2 公里（1 公里 = 1000 公尺）',per:50},p53:{hard:1,cap:2400,have:800,cup:200,capTxt:'2 公升 400 毫升',haveTxt:'800 毫升'},
   pf:{sun:120,river:64,star:12,obelisk:125,scroll:36}}
 };
 function cfg(){return CFG[S.level]||CFG.mid;}
@@ -502,19 +502,19 @@ function pyrRows(){var f=cfg().pf,rows=[[f.sun,f.river,f.star,f.obelisk,f.scroll
 function topOf(){return pyrRows()[4][0];}
 
 /* answers */
-function a11(){return cfg().p11.angles.filter(function(a){return a>90&&a<180;}).length;}
+function a11(){var h=cfg().p11;if(h.hard){var g=h.angles,n=0,i,j;for(i=0;i<g.length;i++)for(j=i+1;j<g.length;j++)if(g[i]+g[j]===180)n++;return n;}return cfg().p11.angles.filter(function(a){return a>90&&a<180;}).length;}
 function a12(){var c=cfg().p12;return ((c.h2*60+c.m2)-(c.h1*60+c.m1))/15;}
-function a13(){var c=cfg().p13;return c.ratio?180/c.ratio.reduce(function(x,y){return x+y;},0)*c.ratio[0]:180-c.a-c.b;}
-function a21(){var c=cfg().p21;return {a:2*(c.L+c.W),b:c.L*c.W};}
-function a22(){return cfg().p22.P/4;}
-function a23(){var c=cfg().p23;return c.L*c.W-c.c1*c.c2;}
-var AX={rect:2,isotri:1,square:4,eqtri:3,rhombus:2,pent:5,hex:6};
-var SHN={rect:'長方形',isotri:'等腰三角形',square:'正方形',eqtri:'正三角形',rhombus:'菱形',pent:'正五邊形',hex:'正六邊形'};
-function a31(){return cfg().p31.shapes.reduce(function(s,k){return s+AX[k];},0);}
-function a32(){return 360/cfg().p32.n;}
-function a33(){var n=0;cfg().p33.rows.forEach(function(r){for(var i=0;i<r.length;i++)if(r[i]==='#')n++;});return n;}
+function a13(){var c=cfg().p13;if(c.kind==='double')return 180-c.a-2*c.a;if(c.kind==='iso2')return 180/5;return c.ratio?180/c.ratio.reduce(function(x,y){return x+y;},0)*c.ratio[0]:180-c.a-c.b;}
+function a21(){var c=cfg().p21;if(c.hard)return {a:2*(c.L+c.W)+4*c.s,b:c.L*c.W-c.s*c.s};return {a:2*(c.L+c.W),b:c.L*c.W};}
+function a22(){var c=cfg().p22;if(c.k)return c.P/(2*(1+c.k));if(c.d)return (c.P/2-c.d)/2;return c.P/4;}
+function a23(){var c=cfg().p23;if(c.cuts)return c.L*c.W-c.cuts.reduce(function(s,x){return s+x[0]*x[1];},0);return c.L*c.W-c.c1*c.c2;}
+var AX={rect:2,isotri:1,square:4,eqtri:3,rhombus:2,pent:5,hex:6,para:0};var ROT={rect:1,square:1,rhombus:1,para:1,hex:1};
+var SHN={para:'平行四邊形',rect:'長方形',isotri:'等腰三角形',square:'正方形',eqtri:'正三角形',rhombus:'菱形',pent:'正五邊形',hex:'正六邊形'};
+function a31(){var c=cfg().p31;if(c.mode==='multi')return c.shapes.filter(function(k){return AX[k]>1;}).length;if(c.mode==='both')return c.shapes.filter(function(k){return AX[k]>0&&ROT[k];}).length;return cfg().p31.shapes.reduce(function(s,k){return s+AX[k];},0);}
+function a32(){var c=cfg().p32;return c.angle?360/c.angle:360/c.n;}
+function a33(){var n=0;if(cfg().p33.edge){cfg().p33.rows.forEach(function(r){if(r[r.length-1]==='#')n++;});return n;}cfg().p33.rows.forEach(function(r){for(var i=0;i<r.length;i++)if(r[i]==='#')n++;});return n;}
 function a41(){return cfg().p41.ans;}
-function a42(){var s=0;cfg().p42.h.forEach(function(r){r.forEach(function(x){s+=x;});});return s;}
+function a42(){var s=0,H=cfg().p42.h;if(cfg().p42.h.length&&cfg().p42.expo){H.forEach(function(r,i){r.forEach(function(x,j){var nb=[[i-1,j],[i+1,j],[i,j-1],[i,j+1]];s+=1;nb.forEach(function(q){var v=(H[q[0]]&&H[q[0]][q[1]])||0;if(x>v)s+=x-v;});});});return s;}s=0;cfg().p42.h.forEach(function(r){r.forEach(function(x){s+=x;});});return s;}
 var NETS={
  A:['.#..','####','.#..'],B:['#...','####','#...'],C:['#...','####','...#'],D:['##..','.###','...#'],
  E:['##..','.##.','..##'],F:['###.','..##','...#'],G:['#...','###.','..##'],H:['####','#..#'],
@@ -531,9 +531,9 @@ function folds(rows){
  return ok&&Object.keys(bot).length===6&&Object.keys(seen).length===6;
 }
 function a43(){return cfg().p43.nets.filter(function(k){return folds(NETS[k]);}).length;}
-function a51(){return cfg().p51.cub*50/100;}
-function a52(){var c=cfg().p52;return c.cm*c.per;}
-function a53(){var c=cfg().p53;return c.total/c.cup;}
+function a51(){var c=cfg().p51;if(c.len)return c.len*100/(c.cubit*50);return c.cub*50/100;}
+function a52(){var c=cfg().p52;if(c.real)return c.real/c.per;return c.cm*c.per;}
+function a53(){var c=cfg().p53;if(c.cap)return (c.cap-c.have)/c.cup;return c.total/c.cup;}
 
 /* drawing helpers */
 function fig(w,h,inner,lbl){return '<div class="fig"><svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" role="img" aria-label="'+(lbl||'圖形')+'">'+inner+'</svg></div>';}
@@ -572,12 +572,24 @@ function lFig(c,u){
  return fig(Math.round(L+110),Math.round(W+78),'<polygon class="ff" points="'+pts+'"/><rect class="dash" x="'+(x0+L-a)+'" y="'+y0+'" width="'+a+'" height="'+b+'"/>'+
   txt(x0+L/2,y0+W+22,c.L+' '+u)+txt(x0-24,y0+W/2+4,c.W+' '+u)+txt(x0+L-a/2,y0-8,c.c1+' '+u)+txt(x0+L+28,y0+b/2+4,c.c2+' '+u),'L 形花圃');
 }
+
+function poolFig(c){
+ var s=Math.min(200/c.L,110/c.W),w=c.L*s,h=c.W*s,x0=40,y0=26,ps=c.s*s,px=x0+(w-ps)/2,py=y0+(h-ps)/2;
+ return fig(Math.round(w+90),Math.round(h+58),'<rect class="ff" x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'"/><rect class="dash" x="'+px+'" y="'+py+'" width="'+ps+'" height="'+ps+'"/>'+txt(px+ps/2,py+ps/2+4,'水池 '+c.s)+txt(x0+w/2,y0-8,c.L+' 公尺')+txt(x0+w+30,y0+h/2+4,c.W+' 公尺'),'有水池的庭院');
+}
+function lFig2(c,u){
+ var s=Math.min(190/c.L,120/c.W),L=c.L*s,W=c.W*s,a=c.cuts[0][0]*s,b=c.cuts[0][1]*s,d=c.cuts[1][0]*s,e=c.cuts[1][1]*s,x0=44,y0=34;
+ var pts=[[0,0],[L-a,0],[L-a,b],[L,b],[L,W],[d,W],[d,W-e],[0,W-e]].map(function(q){return (x0+q[0]).toFixed(1)+','+(y0+q[1]).toFixed(1);}).join(' ');
+ return fig(Math.round(L+110),Math.round(W+78),'<polygon class="ff" points="'+pts+'"/><rect class="dash" x="'+(x0+L-a)+'" y="'+y0+'" width="'+a+'" height="'+b+'"/><rect class="dash" x="'+x0+'" y="'+(y0+W-e)+'" width="'+d+'" height="'+e+'"/>'+
+  txt(x0+d+(L-d)/2,y0+W+22,c.L+' '+u)+txt(x0-24,y0+W/2-8,c.W+' '+u)+txt(x0+L-a/2,y0-8,c.cuts[0][0]+' '+u)+txt(x0+L+28,y0+b/2+4,c.cuts[0][1]+' '+u)+txt(x0+d/2,y0+W+22,c.cuts[1][0]+' '+u)+txt(x0-24,y0+W-e/2+4,c.cuts[1][1]+' '+u),'有兩個缺角的花圃');
+}
 function symShape(k){
  var c=40,r=30,p;
  if(k==='rect')p='<rect class="ff" x="10" y="22" width="60" height="36"/>';
  else if(k==='square')p='<rect class="ff" x="14" y="14" width="52" height="52"/>';
  else if(k==='eqtri')p='<polygon class="ff" points="'+polyPts(3,34,40,46,0)+'"/>';
  else if(k==='isotri')p='<polygon class="ff" points="40,10 62,66 18,66"/>';
+ else if(k==='para')p='<polygon class="ff" points="24,20 72,20 56,60 8,60"/>';
  else if(k==='rhombus')p='<polygon class="ff" points="40,8 68,40 40,72 12,40"/>';
  else if(k==='pent')p='<polygon class="ff" points="'+polyPts(5,32,40,42,0)+'"/>';
  else p='<polygon class="ff" points="'+polyPts(6,32,40,40,0)+'"/>';
@@ -776,6 +788,98 @@ var P={
    return '<p>五塊碎片背面各有一個數字和單位。把它們放進加法金字塔的底層，再一層一層往上相加，最上面一格就是寶箱密碼。</p><div class="rulecard">規則卡：底層由左到右，依序放「角度（°）」、「面積（平方公分）」、「對稱軸（條）」、「體積（立方公分）」、「長度（公尺）」。</div><p class="note">先點碎片，再點底層的格子。點已放好的格子可以拿回來。'+(LOW()?'低年級的第二層已經幫你算好。':'')+'</p><div class="tiles">'+t+'</div>'+
    '<div class="pyr"><div class="lv-row">'+inp('pf','top','','頂端')+'</div>'+row('r4',rows[3])+row('r3',rows[2])+row('r2',rows[1],LOW())+'<div class="lv-row">'+sl+'</div></div><div class="row" style="justify-content:center"><button class="btn" data-act="checkf">檢查金字塔</button></div>';}}
 };
+
+/* harder versions (mid / high) */
+var HP={
+ p11:{title:'成對的角',
+  done:function(){return '共有 '+a11()+' 對，得到數字 '+a11();},
+  explain:function(){var g=cfg().p11.angles,o=[],i,j;for(i=0;i<g.length;i++)for(j=i+1;j<g.length;j++)if(g[i]+g[j]===180)o.push(g[i]+'° + '+g[j]+'°');return '加起來是 180° 的有：'+o.join('、')+'，共 '+o.length+' 對。';},
+  hints:function(){return ['兩個角加起來剛好 180°，就拼成一個平角。','先從 '+cfg().p11.angles[0]+'° 開始，想想它需要配多少度：180 − '+cfg().p11.angles[0]+'。','一個角只配一次，兩個 90° 也可以配成一對。'];},
+  body:function(){return '<p>日晷的石板上刻了下面這些角。每一組<b>兩個角加起來剛好是 180°（平角）</b>就算一對。一共有幾對？（每個角只能用一次）</p><div class="angs">'+cfg().p11.angles.map(angleCell).join('')+'</div><div class="row">'+inp('p11','a','','幾對')+'</div>';}},
+ p13:{title:'三角形的第三個角',
+  done:function(){return '答案是 '+a13()+' 度，得到數字 '+a13();},
+  explain:function(){var c=cfg().p13;return c.kind==='double'?'另一個角是 '+c.a+'° × 2 = '+(2*c.a)+'°，第三個角 = 180 − '+c.a+' − '+(2*c.a)+' = '+a13()+'°。':'設頂角是 1 份，兩個底角各 2 份，共 1 + 2 + 2 = 5 份，180 ÷ 5 = '+a13()+'，頂角是 '+a13()+'°。';},
+  hints:function(){var c=cfg().p13;return c.kind==='double'?['先算出另一個角：它是 '+c.a+'° 的 2 倍。','三個角加起來是 180°：'+c.a+' + '+(2*c.a)+' + 第三個角。','180 − '+c.a+' − '+(2*c.a)+'。']:['三角形三個角加起來是 180°。','把頂角當作 1 份，兩個底角各是 2 份，一共幾份？','180 ÷ 總份數，就是 1 份（頂角）。'];},
+  body:function(){var c=cfg().p13;return '<p>'+(c.kind==='double'?'石板上的三角形，其中一個內角是 <b>'+c.a+'°</b>，另一個內角是它的 <b>2 倍</b>。第三個角是幾度？':'石板上刻了一個等腰三角形：<b>兩個底角一樣大，而且各是頂角的 2 倍</b>。頂角是幾度？')+'</p><div class="row">'+inp('p13','a','','幾度')+'</div>';}},
+ p21:{title:'有水池的庭院',
+  done:function(){var r=a21();return '欄杆 '+r.a+'，石磚 '+r.b+'，箱 A 密碼 '+r.a+''+r.b;},
+  explain:function(){var c=cfg().p21,r=a21();return '<ol class="expl"><li><b>欄杆（庭院外圍＋水池四周）：</b>（'+c.L+' + '+c.W+'）× 2 + '+c.s+' × 4 = '+r.a+' 公尺。</li><li><b>石磚（扣掉水池）：</b>'+c.L+' × '+c.W+' − '+c.s+' × '+c.s+' = '+r.b+' 平方公尺。</li></ol>';},
+  hints:function(){var c=cfg().p21;return ['欄杆有兩段：庭院外圍一圈，和水池四周一圈。','外圍 =（'+c.L+' + '+c.W+'）× 2；水池 = '+c.s+' × 4。','石磚鋪的面積 = 整個庭院面積 − 水池面積。'];},
+  body:function(){var c=cfg().p21;return '<p>神殿的庭院是長方形，長 <b>'+c.L+' 公尺</b>、寬 <b>'+c.W+' 公尺</b>，正中間有一個邊長 <b>'+c.s+' 公尺</b>的正方形水池。庭院外圍和水池四周都要圍欄杆，水池以外的地面要鋪石磚。</p>'+poolFig(c)+'<p>欄杆一共要多長（公尺）？石磚要鋪多大（平方公尺）？</p><div class="row">'+inp('p21','a','','欄杆')+inp('p21','b','','石磚')+'</div>';}},
+ p22:{title:'長方形的花圃',
+  done:function(){return '寬 '+a22()+' 公尺，得到數字 '+a22();},
+  explain:function(){var c=cfg().p22;return c.k?'設寬是 1 份，長是 '+c.k+' 份。周長 =（1 + '+c.k+'）× 2 = '+(2*(1+c.k))+' 份，'+c.P+' ÷ '+(2*(1+c.k))+' = '+a22()+' 公尺。':'長 + 寬 = 周長的一半 = '+(c.P/2)+'。長比寬多 '+c.d+'，所以寬 =（'+(c.P/2)+' − '+c.d+'）÷ 2 = '+a22()+' 公尺。';},
+  hints:function(){var c=cfg().p22;return c.k?['長是寬的 '+c.k+' 倍，把寬當作 1 份。','周長是「長加寬」的 2 倍，一共幾份？','周長 ÷ 總份數 = 1 份（寬）。']:['周長是「長加寬」的 2 倍，先算長加寬。','長 + 寬 = '+(c.P/2)+'，而長比寬多 '+c.d+'。','把多出的 '+c.d+' 拿掉，剩下的平分成兩份，就是寬。'];},
+  body:function(){var c=cfg().p22;return '<p>河邊有一塊長方形花圃，周長是 <b>'+c.P+' 公尺</b>，'+(c.k?'長是寬的 <b>'+c.k+' 倍</b>。':'長比寬多 <b>'+c.d+' 公尺</b>。')+'寬是幾公尺？</p><div class="row">'+inp('p22','a','','公尺')+'</div>';}},
+ p23:{title:'兩個缺角的花圃',
+  done:function(){return '花圃面積 '+a23()+' 平方公尺，得到 '+a23();},
+  explain:function(){var c=cfg().p23;return '大長方形 '+c.L+' × '+c.W+' = '+(c.L*c.W)+'，減去兩個缺角 '+c.cuts.map(function(x){return x[0]+' × '+x[1]+' = '+(x[0]*x[1]);}).join('、')+'，得 '+a23()+' 平方公尺。';},
+  hints:function(){var c=cfg().p23;return ['把花圃補成一個大長方形。','大長方形面積 = '+c.L+' × '+c.W+'。','虛線有兩個缺角，兩個都要減掉。'];},
+  body:function(){var c=cfg().p23;return '<p>神殿旁邊的花圃有<b>兩個缺角</b>（虛線的地方是缺掉的）。它的面積是多少平方公尺？</p>'+lFig2(c,'公尺')+'<div class="row">'+inp('p23','a','','平方公尺')+'</div>';}},
+ p31:{title:'鏡子裡的圖形',
+  done:function(){return '共 '+a31()+' 個，得到數字 '+a31();},
+  explain:function(){var c=cfg().p31;return c.mode==='multi'?'對稱軸不只一條的：'+c.shapes.filter(function(k){return AX[k]>1;}).map(function(k){return SHN[k]+'（'+AX[k]+' 條）';}).join('、')+'，共 '+a31()+' 個。（等腰三角形 1 條，平行四邊形 0 條。）':'同時有對稱軸、又轉 180° 會重合的：'+c.shapes.filter(function(k){return AX[k]>0&&ROT[k];}).map(function(k){return SHN[k];}).join('、')+'，共 '+a31()+' 個。（平行四邊形沒有對稱軸；正三角形、等腰三角形轉 180° 不會重合。）';},
+  hints:function(){var c=cfg().p31;return c.mode==='multi'?['想像把每個圖形對摺，找出它有幾條對稱軸。','長方形 2 條、正方形 4 條、菱形 2 條、正三角形 3 條，等腰三角形 1 條，平行四邊形 0 條。','只算「對稱軸不止 1 條」的圖形。']:['要同時符合兩個條件：有對稱軸，而且轉半圈（180°）會和原來重合。','長方形、正方形、菱形、正六邊形都符合。','平行四邊形轉半圈會重合，但是找不到對稱軸；三角形轉半圈不會重合。'];},
+  body:function(){var c=cfg().p31;return '<p>壁畫上有下面'+c.shapes.length+'個圖形。'+(c.mode==='multi'?'哪些圖形的<b>對稱軸不止一條</b>？一共有幾個？':'哪些圖形<b>同時</b>符合兩個條件：① 有對稱軸；② 繞中心轉 <b>180°（半圈）</b>會和原來完全重合？一共有幾個？')+'</p><div class="angs">'+c.shapes.map(symShape).join('')+'</div><div class="row">'+inp('p31','a','','幾個')+'</div>';}},
+ p32:{title:'旋轉的壁畫',
+  done:function(){return '重合 '+a32()+' 次，得到數字 '+a32();},
+  explain:function(){var c=cfg().p32;return '轉一圈 360°，每轉 '+c.angle+'° 就重合一次，360 ÷ '+c.angle+' = '+a32()+' 次（最後轉回原位那一次也算）。';},
+  hints:function(){var c=cfg().p32;return ['每轉最小的角度，圖案就和原來重合一次。','轉一整圈是 360°。','360 ÷ '+c.angle+'。'];},
+  body:function(){var c=cfg().p32;return '<p>壁畫中央有一個旋轉的花紋，最少繞著中心轉 <b>'+c.angle+'°</b> 就會和原來的樣子完全重合。轉一整圈（360°）的過程中，花紋一共會重合幾次？（轉回原位的那一次也算）</p><div class="row">'+inp('p32','a','','幾次')+'</div>';}},
+ p33:{title:'補完對稱的壁畫',
+  done:function(){return '右半邊補成鏡射，貼近鏡子的那一行塗了 '+a33()+' 格，得到數字 '+a33();},
+  hints:function(){return ['中間的虛線就是鏡子。','左邊最靠近鏡子的那一格，影子在右邊緊貼虛線。','每一列各自對稱，一列一列補。'];},
+  body:function(){return '<p>壁畫的左半邊已經畫好了。把右半邊補成<b>鏡子裡的樣子</b>（左右對稱），點格子塗色。補好之後，數數看<b>左半邊最靠近鏡子的那一行</b>塗了幾格，那就是這題的數字。</p>'+mirGrid()+'<div class="row" style="justify-content:center"><button class="btn" data-act="checkm">檢查對稱</button></div><div class="fb" role="status" aria-live="polite"></div>';}},
+ p41:{title:'組合立體的面',
+  done:function(){return a41()+' 個面，得到數字 '+a41();},
+  hints:function(){return ['先分開來數：兩個立體各有幾個面。','被黏在一起的那兩個面看不到，各要扣掉 1 個。','剩下的面加起來。'];},
+  body:function(){return '<p>方尖碑旁邊有兩塊可以黏起來的立體石塊。</p><div class="idea">'+cfg().p41.q+'</div><div class="row">'+inp('p41','a','','幾個')+'</div>';}},
+ p42:{title:'堆疊的方塊',
+  done:function(){return '要塗 '+a42()+' 個面，得到數字 '+a42();},
+  explain:function(){return '每個方塊堆的<b>上面</b>各 1 面（共 '+cfg().p42.h.reduce(function(s,r){return s+r.length;},0)+' 面），再加上四個側面中露出來的面：每個方向，比旁邊（或場地外，高度 0）高出幾塊，就露出幾面。全部加起來是 '+a42()+' 面。';},
+  hints:function(){return ['要塗的面有：每一堆的上面，和四周露出來的側面（底面不用）。','上面：有幾格就是幾面。','側面：看每一堆往前後左右四個方向，比鄰居高幾塊，就露出幾面；邊緣外面當作高度 0。'];},
+  body:function(){return '<p>工匠把小方塊堆成一座小金字塔。下面是從<b>正上方</b>往下看的樣子，每一格的數字是那一格疊了幾塊方塊。現在要把整座金字塔<b>露在外面的面</b>（上面和四周的側面，<b>底面不用</b>）全部塗上顏料，一共要塗幾個小方塊的面？</p>'+P.p42._body().match(/<div style="overflow-x:auto">[\s\S]*?<\/table><\/div>/)[0]+'<div class="row">'+inp('p42','a','','幾面')+'</div>';}},
+ p51:{title:'腕尺石板',
+  done:function(){return '要 '+a51()+' 塊，得到數字 '+a51();},
+  explain:function(){var c=cfg().p51;return c.cubit+' 腕尺 = '+(c.cubit*50)+' 公分；'+c.len+' 公尺 = '+(c.len*100)+' 公分；'+(c.len*100)+' ÷ '+(c.cubit*50)+' = '+a51()+' 塊。';},
+  hints:function(){var c=cfg().p51;return ['先把「每塊的長度」換成公分：1 腕尺 = 50 公分。','再把走道的長度換成公分：1 公尺 = 100 公分。','走道長度 ÷ 每塊長度 = 塊數。'];},
+  body:function(){var c=cfg().p51;return '<p>古埃及人用「腕尺」量長度，<b>1 腕尺約等於 50 公分</b>。神殿有一條 <b>'+c.len+' 公尺</b>長的走道，要用每塊長 <b>'+c.cubit+' 腕尺</b>的石板，一塊接一塊鋪成一排。需要幾塊石板？</p><div class="row">'+inp('p51','a','','幾塊')+'</div>';}},
+ p52:{title:'地圖上的比例尺',
+  done:function(){return '圖上 '+a52()+' 公分，得到數字 '+a52();},
+  explain:function(){var c=cfg().p52;return '實際 '+c.real+' 公尺，圖上 1 公分 = '+c.per+' 公尺，所以要畫 '+c.real+' ÷ '+c.per+' = '+a52()+' 公分。';},
+  hints:function(){var c=cfg().p52;return ['比例尺：圖上 1 公分，是實際 '+c.per+' 公尺。','先把實際距離都換成公尺。','實際公尺數 ÷ '+c.per+'，就是圖上的公分數。'];},
+  body:function(){var c=cfg().p52;return '<p>書記官要畫一張地圖，比例尺是 <b>圖上 1 公分 = 實際 '+c.per+' 公尺</b>。神殿到河邊的實際距離是 <b>'+c.realTxt+'</b>。在地圖上要畫幾公分？</p><div class="row">'+inp('p52','a','','公分')+'</div>';}},
+ p53:{title:'裝水的杯子',
+  done:function(){return '還要舀 '+a53()+' 杯，得到數字 '+a53();},
+  explain:function(){var c=cfg().p53;return c.capTxt+' = '+c.cap+' 毫升，已經有 '+c.have+' 毫升，還差 '+(c.cap-c.have)+' 毫升；'+(c.cap-c.have)+' ÷ '+c.cup+' = '+a53()+' 杯。';},
+  hints:function(){return ['先把公升換成毫升（1 公升 = 1000 毫升）。','水桶還差多少毫升才會滿？','還差的毫升數 ÷ 每杯的毫升數。'];},
+  body:function(){var c=cfg().p53;return '<p>書櫃旁有一個水桶，最多可以裝 <b>'+c.capTxt+'</b>的水，裡面已經有 <b>'+c.haveTxt+'</b>。用一個容量 <b>'+c.cup+' 毫升</b>的杯子舀水倒進去，還要舀幾杯才剛好倒滿？（1 公升 = 1000 毫升）</p><div class="row">'+inp('p53','a','','幾杯')+'</div>';}}
+};
+(function(){
+ Object.keys(HP).forEach(function(id){var base=P[id],h=HP[id];
+  ['title','done','explain','hints','body'].forEach(function(k){if(!h[k])return;var b=base[k];
+   base['_'+k]=b;
+   if(k==='title'){return;}
+   base[k]=function(){return cfg()[id].hard?h[k].apply(this,arguments):(b?b.apply(this,arguments):undefined);};});
+  (function(orig){Object.defineProperty(base,'title',{get:function(){return (cfg()[id]&&cfg()[id].hard)?h.title:orig;},configurable:true});})(base.title);});
+})();
+var KPH={
+ p11:kp('互補的角','<p>兩個角加起來是 <b>180°</b>（平角）就叫<b>互補</b>。看到一個角，想「180 減它」，再去找另一個角。</p>'),
+ p13:kp('倍數與內角和','<p>三角形三個內角加起來是 <b>180°</b>。遇到「幾倍」，先把最小的角當 1 份，算出總共幾份，再用 180 去除。</p>'),
+ p21:kp('周長與面積（有洞）','<p>外圍和水池四周<b>都要圍欄杆</b>，所以周長兩段相加；鋪磚的面積是<b>大面積減掉水池</b>。</p>'),
+ p22:kp('從周長倒推','<p>長方形周長 =（長 + 寬）× 2，所以<b>長 + 寬 = 周長 ÷ 2</b>。再用「幾倍」或「多幾」把長和寬分開。</p>'),
+ p23:kp('補成大長方形','<p>不規則的形狀，先<b>補成大長方形</b>，再把每個缺角<b>都減掉</b>。</p>'),
+ p31:kp('對稱軸與旋轉對稱','<p>對稱軸：對摺後完全重合的線。<b>旋轉 180°</b> 重合：把圖形轉半圈和原來一樣。長方形、菱形、平行四邊形都轉半圈會重合。</p>'),
+ p32:kp('旋轉重合的次數','<p>轉一圈是 360°。最小重合角是 α，一圈會重合 <b>360 ÷ α</b> 次。</p>'),
+ p33:kp('鏡射','<p>鏡子在中間，圖案在另一邊會<b>左右相反</b>：左邊最靠近鏡子的格子，在右邊也最靠近鏡子。</p>'),
+ p41:kp('黏合後的面','<p>兩個立體黏在一起，<b>被黏住的面會消失</b>。分別數出每個立體的面，各扣掉被黏住的那一面，再加起來。</p>'),
+ p42:kp('露出來的面','<p>一堆方塊露出來的面：<b>上面 1 面</b>，加上<b>四個方向</b>中，比鄰居高出的塊數。邊緣外面當作高度 0。</p>'),
+ p51:kp('腕尺與公尺','<p>1 腕尺 ≈ 50 公分，1 公尺 = 100 公分。先把兩個長度換成<b>同一個單位</b>，再用除法。</p>'),
+ p52:kp('倒過來用比例尺','<p>已知實際距離，求圖上多長：<b>實際 ÷ 每公分代表的長度</b>。先把公里換成公尺。</p>'),
+ p53:kp('容量的差','<p>1 公升 = 1000 毫升。<b>還差多少</b> = 總容量 − 已經有的，再除以每杯的量。</p>')
+};
+function kpOf(id){var c=cfg()[id];return (c&&c.hard&&KPH[id])||KP[id]||'';}
+
 var B={
  b1:{q:function(){return S.level==='high'?'正十二邊形的一個內角是幾度？（提示：內角和 =（邊數 − 2）× 180°，每個內角都一樣大）':'正六邊形的一個內角是幾度？（提示：內角和 =（邊數 − 2）× 180°，每個內角都一樣大）';},n:1,check:function(v){return v.a===(S.level==='high'?'150':'120');}},
  b2:{q:function(){return S.level==='high'?'周長是 40 公尺的長方形（邊長都是整數公尺），面積最大是多少平方公尺？':'周長是 24 公尺的長方形（邊長都是整數公尺），面積最大是多少平方公尺？';},n:1,check:function(v){return v.a===(S.level==='high'?'100':'36');}},
@@ -812,7 +916,7 @@ function gateDone(st){var G=GATES[st];if(st==='warm')return !!S.solved.w0;return
 function puzCard(id){
  var p=P[id];
  if(S.solved[id])return '<section class="card solved"><span class="check" aria-hidden="true">✓</span><div><h3>'+p.title+'</h3><p>'+dyn(p.done)+(S.solved[id]==='pharaoh'?'（法老恩賜）':'')+'</p>'+(p.explain?'<details><summary>看詳解</summary>'+dyn(p.explain)+'</details>':'')+'</div></section>';
- var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+(KP[id]||'')+(LOW()&&SCF[id]?scBody(id,p.body()):p.body());
+ var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+kpOf(id)+(LOW()&&SCF[id]?scBody(id,p.body()):p.body());
  if(!p.submit||p.submit())h+='<div class="row sclock'+(scPending(id)?' locked':'')+'"><button class="btn" data-act="submit" data-id="'+id+'">送出答案</button></div>';
  h+='<div class="fb" role="status" aria-live="polite"></div>';
  var n=S.hint[id]||0,hs=p.hints(),hl='';

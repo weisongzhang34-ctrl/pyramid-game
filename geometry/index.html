@@ -531,8 +531,8 @@ function lcg(seed){var s=seed;return function(){s=(s*9301+49297)%233280;return s
 function polyPts(n,r,cx,cy,rot){var p=[],i,a;for(i=0;i<n;i++){a=(rot+i*360/n-90)*Math.PI/180;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');}
 function txt(x,y,t,cls){return '<text class="'+(cls||'ft')+'" x="'+x+'" y="'+y+'">'+t+'</text>';}
 function angleCell(d){
- var vx=18,vy=62,L=64,r=24,rad=function(a){return a*Math.PI/180;},ex=vx+L*Math.cos(rad(d)),ey=vy-L*Math.sin(rad(d)),ax=vx+r*Math.cos(rad(d)),ay=vy-r*Math.sin(rad(d)),big=d>180?1:0,arc,mk='';
- if(d===90)mk='<path class="fa" d="M'+(vx+14)+' '+vy+'V'+(vy-14)+'H'+vx+'"/>';
+ var vx=50,vy=58,L=40,r=18,rad=function(a){return a*Math.PI/180;},ex=vx+L*Math.cos(rad(d)),ey=vy-L*Math.sin(rad(d)),ax=vx+r*Math.cos(rad(d)),ay=vy-r*Math.sin(rad(d)),big=d>180?1:0,arc,mk='';
+ if(d===90)mk='<path class="fa" d="M'+(vx+12)+' '+vy+'V'+(vy-12)+'H'+vx+'"/>';
  arc=d===180?'<path class="fa" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 0 0 '+(vx-r)+' '+vy+'"/>':'<path class="fa" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 '+big+' 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'"/>';
  return '<div class="angc"><svg viewBox="0 0 100 78" aria-hidden="true"><path class="fl" d="M'+vx+' '+vy+'H'+(vx+L)+'M'+vx+' '+vy+'L'+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>'+(d===90?mk:arc)+'</svg><b>'+d+'°</b></div>';
 }

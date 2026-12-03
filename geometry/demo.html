@@ -463,6 +463,18 @@ body:has(#story) #demoBtn,body:has(#story) #wbBtn{display:none}
 @keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),108vh) rotate(var(--r))}}
 #fin .fskip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));z-index:3;background:rgba(13,23,48,.7);color:var(--gold);border:1.5px solid var(--gold-d);border-radius:10px;padding:.4em 1em;font:700 .9rem var(--f-b);cursor:pointer;min-height:40px}
 @media (prefers-reduced-motion:reduce){#fin .fstars i,#fin .rays,#fin .keyw .ic{animation:none}}
+#fin .txt{transition:opacity .6s}
+#fin.talk .txt{opacity:0}
+#fin .fcast{position:absolute;left:0;right:0;bottom:5vh;padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s;pointer-events:none}
+#fin.talk .fcast{opacity:1;transform:none}
+#fin .fcast .row{display:flex;gap:clamp(10px,4vw,28px);align-items:flex-end}
+#fin .fcast .row span{opacity:.45;transform-origin:50% 100%;transition:opacity .3s,transform .3s}
+#fin .fcast .row span.on{opacity:1;transform:scale(1.15)}
+#fin .fcast svg{width:min(18vmin,84px)!important;height:auto;display:block}
+#fin .fcast span[data-w="mia"] svg{width:min(13vmin,60px)!important}
+#fin .fb{max-width:min(92vw,520px);min-height:3.2em;background:rgba(240,228,198,.96);color:#0D1730;border-radius:14px;padding:10px 16px;font:700 clamp(1rem,4.2vw,1.2rem)/1.5 var(--f-b);text-align:left;opacity:0;transition:opacity .3s}
+#fin .fb.on{opacity:1}
+#fin .fb b{display:block;color:#A98230;font-size:.8em}
 
 /* geometry figures */
 .fig{display:flex;justify-content:center;margin:10px 0}.fig svg{max-width:100%;height:auto}
@@ -1253,34 +1265,34 @@ var DM_ORDER=['warm','g1','g2','g3','g4','g5','final'],demoEl=null,demoBtn=null;
 function demoJump(stage,level){
  var m=S.mute,idx=DM_ORDER.indexOf(stage);
  clearTimeout(ct);hideCele();var op=document.getElementById('open');if(op&&op.parentNode)op.parentNode.removeChild(op);
- S=fresh();S.level=level;S.team='試玩';S.stage=stage;S.mute=m;S.running=stage!=='intro';last=Date.now();S.seen2=idx>2;
+ var tm=S.team;S=fresh();S.level=level;S.team=DEMO?'試玩':(tm||'探險隊');S.stage=stage;S.mute=m;S.running=stage!=='intro';last=Date.now();S.seen2=idx>2;
  DM_ORDER.slice(0,Math.max(idx,0)).forEach(function(g){var G=GATES[g];G.puz.forEach(function(id){S.solved[id]='ok';});G.locks.forEach(function(l){S.opened[l]=true;var f=LOCKS[l].frag;if(f)S.frags[f]=true;});});
  render();window.scrollTo(0,0);
 }
 function demoPanel(){
- var lv=[['low','低年級'],['mid','中年級'],['high','高年級']],st=[['intro','主頁']].concat(DM_ORDER.slice(0,2).map(function(k){return [k,STEPLBL[k]];}));
- var h='<div class="dm-h"><b>試玩工具</b><button type="button" data-d="close">關閉</button></div><p class="dm-s">難度（切換會重新開始這一關）</p><div class="dm-r">';
+ var lv=[['low','低年級'],['mid','中年級'],['high','高年級']],st=[['intro','主頁']].concat(DM_ORDER.slice(0,DEMO?2:DM_ORDER.length).map(function(k){return [k,STEPLBL[k]];}));
+ var h='<div class="dm-h"><b>'+(DEMO?'試玩工具':'選擇關卡')+'</b><button type="button" data-d="close">關閉</button></div><p class="dm-s">難度（切換會重新開始這一關）</p><div class="dm-r">';
  lv.forEach(function(x){h+='<button type="button" data-d="lv" data-v="'+x[0]+'"'+(S.level===x[0]?' class="on"':'')+'>'+x[1]+'</button>';});
- h+='</div><p class="dm-s">跳到關卡（前面的關卡會自動算完成）</p><div class="dm-r">';
+ h+='</div><p class="dm-s">跳到關卡（前面的關卡會自動算完成'+(DEMO?'':'，目前的進度和計時會重新開始')+'）</p><div class="dm-r">';
  st.forEach(function(x){h+='<button type="button" data-d="st" data-v="'+x[0]+'"'+(S.stage===x[0]?' class="on"':'')+'>'+x[1]+'</button>';});
  h+='</div>';
  var G=GATES[S.stage];
- if(G){h+='<p class="dm-s">本關答案</p><ul>';
+ if(G&&DEMO){h+='<p class="dm-s">本關答案</p><ul>';
   G.puz.forEach(function(id){var t='';try{t=dyn(P[id].done);}catch(e){}h+='<li><b>'+esc(P[id].title)+'</b>：'+esc(t)+'</li>';});
   G.locks.forEach(function(l){var L=lock(l);h+='<li><b>'+esc(L.name)+'</b>：'+esc(L.code)+'</li>';});
   h+='</ul>';}
  demoEl.innerHTML=h;
 }
 function demoInit(){
- demoBtn=document.createElement('button');demoBtn.id='demoBtn';demoBtn.type='button';demoBtn.textContent='試玩版 ⚙';document.body.appendChild(demoBtn);
- demoEl=document.createElement('div');demoEl.id='demo';demoEl.hidden=true;demoEl.setAttribute('role','dialog');demoEl.setAttribute('aria-label','試玩工具');document.body.appendChild(demoEl);
+ demoBtn=document.createElement('button');demoBtn.id='demoBtn';demoBtn.type='button';demoBtn.textContent=DEMO?'試玩版 ⚙':'選關 ⚙';document.body.appendChild(demoBtn);
+ demoEl=document.createElement('div');demoEl.id='demo';demoEl.hidden=true;demoEl.setAttribute('role','dialog');demoEl.setAttribute('aria-label',DEMO?'試玩工具':'選擇關卡');document.body.appendChild(demoEl);
  demoBtn.addEventListener('click',function(){if(demoEl.hidden){demoPanel();demoEl.hidden=false;}else demoEl.hidden=true;});
  demoEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset.d;
   if(d==='close'){demoEl.hidden=true;return;}
   if(d==='lv'){demoJump(S.stage==='intro'?'intro':S.stage,b.dataset.v);demoPanel();return;}
   if(d==='st'){demoJump(b.dataset.v,S.level);demoPanel();demoEl.hidden=true;}});
 }
-if(DEMO)demoInit();
+demoInit();
 
 /* ---------- actions ---------- */
 var ht=0;
@@ -1298,6 +1310,7 @@ function showFinale(cb){
  '<svg class="pyr" viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="fpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#A98230"/></linearGradient></defs><polygon points="100,8 192,162 8,162" fill="url(#fpg)"/><polygon points="100,8 192,162 100,162" fill="rgba(0,0,0,.18)"/><g stroke="rgba(90,60,10,.35)" stroke-width="2"><line x1="70" y1="60" x2="130" y2="60"/><line x1="48" y1="98" x2="152" y2="98"/><line x1="28" y1="132" x2="172" y2="132"/></g></svg>'+
  '<div class="stg">'+fg+'</div><div class="flash"></div><div class="keyw">'+ic('key',150)+'</div>'+cf+
  '<div class="txt"><div class="t1">任務完成</div><div class="t2">第二道金字塔鑰匙</div><div class="t3">'+esc(S.team||'探險隊')+'，你們做到了！</div><div class="t4"><span><b>'+fmt(S.elapsed)+'</b>用時</span><span><b>'+score()+'</b>分數</span></div></div>'+
+ '<div class="fcast" aria-live="polite"><div class="fb" id="fbub"></div><div class="row">'+castParts().map(function(s,j){return '<span data-w="'+['emma','mia','nubi'][j]+'">'+s+'</span>';}).join('')+'</div></div>'+
  '<button class="fskip" type="button">略過動畫</button>';
  document.body.appendChild(el);finEl=el;
  function at(ms,fn){finT.push(setTimeout(fn,ms));}
@@ -1311,9 +1324,12 @@ function showFinale(cb){
   at(19500,function(){fan(0,[784,988,1175,1568],.3,'triangle',.09);});
   at(23000,function(){[523,659,784,1047,1319].forEach(function(f){tone(f,0,3.5,'triangle',.09);});});
  }catch(e){}
+ var FL=[['nubi','五塊碎片合在一起，第二道金字塔鑰匙終於出現了！'],['mia','喵嗚！我們真的做到了！尾巴都翹起來了！'],['emma','角度、面積、對稱、立體圖形、單位換算……你們全都用上了，太厲害了！'],['nubi','來，我還有話想對你們說。']],FN={emma:'艾瑪博士',mia:'探險貓米亞',nubi:'建築師努比'};
+ at(25000,function(){el.classList.add('talk');});
+ FL.forEach(function(l,j){at(25600+j*3800,function(){var b=el.querySelector('#fbub');b.classList.remove('on');setTimeout(function(){b.innerHTML='<b>'+FN[l[0]]+'</b>'+l[1];b.classList.add('on');},250);el.querySelectorAll('.fcast .row span').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-w')===l[0]);});try{tone(l[0]==='mia'?880:l[0]==='emma'?660:440,0,.18,'sine',.06);}catch(e){}});});
  function close(){if(done)return;done=true;finT.forEach(clearTimeout);finT=[];el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);finEl=null;},800);try{cb&&cb();}catch(e){}}
  el.querySelector('.fskip').addEventListener('click',close);
- at(30000,close);
+ at(41500,close);
 }
 var ACT={
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
@@ -1576,18 +1592,19 @@ var SCN={
 function sceneLit(v){var all=['sun','river','star','obelisk','scroll'],r=[];all.forEach(function(k){if(S.frags[k])r.push(k);});return r;}
 function playScene(v,after){var o={},k;for(k in SCN[v])o[k]=SCN[v][k];if(!o.lit)o.lit=sceneLit();o.onDone=after||null;showStory(o);}
 
-function showTrialWin(cb){
- var st='',cf='',i,cols=['#E3B455','#55C7B9','#F0E4C6','#EE8274','#8fb3ff'];
- for(i=0;i<40;i++)st+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*3).toFixed(1)+'s"></i>';
- for(i=0;i<70;i++)cf+='<i class="cf" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--d:'+(1+Math.random()*4).toFixed(1)+'s;--t:'+(3+Math.random()*3).toFixed(1)+'s;--dx:'+Math.round(Math.random()*160-80)+'px;--r:'+Math.round(Math.random()*900-450)+'deg"></i>';
- var head=function(f,body){return '<svg viewBox="0 0 80 70" aria-hidden="true">'+body+'</svg>';};
- var cast='<svg viewBox="40 95 80 160" aria-hidden="true" style="width:min(14vmin,64px)"><g>'+
+function castParts(){return ('<svg viewBox="40 95 80 160" aria-hidden="true" style="width:min(14vmin,64px)"><g>'+
   '<rect x="63" y="214" width="9" height="34" fill="#6b4f2a"/><rect x="78" y="214" width="9" height="34" fill="#6b4f2a"/><rect x="57" y="156" width="36" height="62" rx="9" fill="#C9A66B"/>'+
   '<path d="M58 168L44 140" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/><path d="M92 168L106 140" stroke="#F2C9A0" stroke-width="7" stroke-linecap="round"/>'+
   '<circle cx="75" cy="138" r="17" fill="#F2C9A0"/><circle cx="69" cy="140" r="2" fill="#2a1a0a"/><circle cx="81" cy="140" r="2" fill="#2a1a0a"/><path d="M68 147Q75 155 82 147" stroke="#8a3b2a" stroke-width="2.2" fill="none"/>'+
   '<path d="M53 126Q75 96 97 126Z" fill="#E8D7A8"/><ellipse cx="75" cy="126" rx="27" ry="5" fill="#d8c48e"/></g></svg>'+
   '<svg viewBox="110 190 50 66" aria-hidden="true" style="width:min(11vmin,50px)"><g><ellipse cx="130" cy="238" rx="17" ry="12" fill="#3a4770"/><polygon points="134,212 137,198 144,210" fill="#3a4770"/><polygon points="146,210 152,197 155,212" fill="#3a4770"/><circle cx="144" cy="219" r="12" fill="#3a4770"/><path d="M138 218Q140 215 142 218M147 218Q149 215 151 218" stroke="#E3B455" stroke-width="1.8" fill="none"/><path d="M133 229Q144 233 155 229" stroke="#E3B455" stroke-width="3" fill="none"/><path d="M116 236Q98 226 106 206" stroke="#3a4770" stroke-width="6" fill="none" stroke-linecap="round"/></g></svg>'+
-  '<svg viewBox="290 115 62 145" aria-hidden="true" style="width:min(14vmin,62px)"><g><path d="M300 246L340 246L333 168L307 168Z" fill="rgba(85,199,185,.35)" stroke="#55C7B9" stroke-width="2"/><path d="M342 120V250" stroke="#E3B455" stroke-width="4"/><path d="M300 140Q320 112 340 140L346 176L334 172L320 160L306 172L294 176Z" fill="rgba(85,199,185,.4)" stroke="#55C7B9" stroke-width="2"/><circle cx="320" cy="146" r="14" fill="rgba(240,228,198,.65)"/><path d="M312 145Q314.5 142 317 145M323 145Q325.5 142 328 145" stroke="#0D1730" stroke-width="2" fill="none"/><path d="M314 151Q320 156 326 151" stroke="#0D1730" stroke-width="1.6" fill="none"/></g></svg>';
+  '<svg viewBox="290 115 62 145" aria-hidden="true" style="width:min(14vmin,62px)"><g><path d="M300 246L340 246L333 168L307 168Z" fill="rgba(85,199,185,.35)" stroke="#55C7B9" stroke-width="2"/><path d="M342 120V250" stroke="#E3B455" stroke-width="4"/><path d="M300 140Q320 112 340 140L346 176L334 172L320 160L306 172L294 176Z" fill="rgba(85,199,185,.4)" stroke="#55C7B9" stroke-width="2"/><circle cx="320" cy="146" r="14" fill="rgba(240,228,198,.65)"/><path d="M312 145Q314.5 142 317 145M323 145Q325.5 142 328 145" stroke="#0D1730" stroke-width="2" fill="none"/><path d="M314 151Q320 156 326 151" stroke="#0D1730" stroke-width="1.6" fill="none"/></g></svg>').split(/(?=<svg viewBox)/);}
+function showTrialWin(cb){
+ var st='',cf='',i,cols=['#E3B455','#55C7B9','#F0E4C6','#EE8274','#8fb3ff'];
+ for(i=0;i<40;i++)st+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*3).toFixed(1)+'s"></i>';
+ for(i=0;i<70;i++)cf+='<i class="cf" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--d:'+(1+Math.random()*4).toFixed(1)+'s;--t:'+(3+Math.random()*3).toFixed(1)+'s;--dx:'+Math.round(Math.random()*160-80)+'px;--r:'+Math.round(Math.random()*900-450)+'deg"></i>';
+ var head=function(f,body){return '<svg viewBox="0 0 80 70" aria-hidden="true">'+body+'</svg>';};
+ var cast=castParts().join('');
  var el=document.createElement('div');el.id='trw';el.setAttribute('role','status');
  el.innerHTML='<div class="fstars">'+st+'</div><div class="rays"></div><div class="sunr"></div><div class="flash"></div>'+
   '<svg class="piece" viewBox="0 0 64 64" aria-hidden="true"><polygon class="tri" points="32,5 60,57 4,57"/><svg x="19" y="26" width="26" height="26" viewBox="0 0 32 32" style="color:#0D1730"><use href="#g-sun"/></svg></svg>'+

@@ -395,6 +395,16 @@ button.mc{cursor:pointer}button.mc:focus-visible{outline:3px solid var(--turq);o
 .kp summary{cursor:pointer;font-weight:700;color:var(--turq)}
 .kp p{margin:6px 0}
 .kp .eqs{margin:6px 0 2px}
+.scaf{background:var(--night);border:1.5px dashed var(--gold-d);border-radius:12px;padding:10px 12px;margin:12px 0}
+.sc-h{margin:0 0 6px;color:var(--gold);font-weight:700}
+.sc-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.sc-s:first-of-type{border-top:0}
+.sc-s span{flex:1 1 200px}
+.sc-s.ok{color:var(--turq)}
+.sc-s.ok b{font:700 1.1rem var(--f-n);color:var(--gold)}
+.sc-s.wait{color:var(--mute)}
+.in.sm{width:5.2em;min-height:42px;font-size:1.1rem}
+.sclock.locked{display:none}
 </style><script>window.__DEMO=true;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -427,7 +437,7 @@ var FR={sun:{name:'日晷碎片',ic:'sun'},river:{name:'尼羅河碎片',ic:'wav
 var STAGES=['warm','g1','g2','g3','g4','g5','final'];
 var STEPLBL={warm:'暖身',g1:'關卡一',g2:'關卡二',g3:'關卡三',g4:'關卡四',g5:'關卡五',final:'最終關'};
 
-function fresh(){return {v:1,team:'',level:'mid',stage:'intro',solved:{},bonus:{},hint:{},pharaoh:null,sub:{},grid:{},mir:[],placed:[null,null,null,null,null],sel:null,elapsed:0,running:false,opened:{},frags:{},confirmP:null,confirmR:false};}
+function fresh(){return {v:1,team:'',level:'mid',stage:'intro',solved:{},bonus:{},hint:{},pharaoh:null,sub:{},grid:{},mir:[],sc:{},placed:[null,null,null,null,null],sel:null,elapsed:0,running:false,opened:{},frags:{},confirmP:null,confirmR:false};}
 function load(){try{var r=localStorage.getItem(KEY);if(!r)return null;var o=JSON.parse(r);if(!o||o.v!==1)return null;o.running=false;o.confirmH=false;return o;}catch(e){return null;}}
 var S=(DEMO?null:load())||fresh();
 function save(){if(DEMO)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -625,6 +635,40 @@ var KP={
  p53:kp('容量單位','<p>1 公升 = 1000 毫升。總量 ÷ 每杯的量 = 杯數。</p>')
 };
 
+/* low-grade scaffolds: guided small steps before the final answer */
+function stp(q,a,ph){return {q:q,a:''+a,ph:ph||''};}
+var SCF={
+ w0:function(){var c=cfg().w0.c;return [stp('先數<b>三角形</b>（3 條邊）：石板上有幾個？',c[0],'幾個'),stp('再數<b>四邊形</b>（4 條邊，正方形、長方形、菱形都算）：有幾個？',c[1],'幾個'),stp('數<b>五邊形</b>（5 條邊）：有幾個？',c[2],'幾個'),stp('數<b>六邊形</b>（6 條邊）：有幾個？',c[3],'幾個')];},
+ p11:function(){var g=cfg().p11.angles;return [stp('先分類。比 90° 小的叫<b>銳角</b>，有幾個？',g.filter(function(x){return x<90;}).length,'幾個'),stp('剛好 90° 的叫<b>直角</b>，有幾個？',g.filter(function(x){return x===90;}).length,'幾個'),stp('石板上一共刻了幾個角？',g.length,'幾個')];},
+ p12:function(){var c=cfg().p12,m=(c.h2*60+c.m2)-(c.h1*60+c.m1);return [stp('從 '+c.h1+':'+two(c.m1)+' 走到 '+c.h2+':'+two(c.m2)+'，過了幾分鐘？',m,'分鐘')];},
+ p13:function(){var c=cfg().p13;return [stp('先把已知的兩個角加起來：'+c.a+' + '+c.b+' = ？',c.a+c.b,'度')];},
+ p21:function(){var c=cfg().p21;return [stp('繞一圈是「長 + 寬 + 長 + 寬」。先算一個長加一個寬：'+c.L+' + '+c.W+' = ？',c.L+c.W,'公尺')];},
+ p22:function(){return [stp('正方形有幾條邊一樣長？',4,'幾條')];},
+ p23:function(){var c=cfg().p23;return [stp('先把 L 形補成大長方形，面積是 '+c.L+' × '+c.W+' = ？',c.L*c.W,'平方公尺'),stp('缺掉的小長方形面積是 '+c.c1+' × '+c.c2+' = ？',c.c1*c.c2,'平方公尺')];},
+ p31:function(){return cfg().p31.shapes.map(function(k){return stp('<b>'+SHN[k]+'</b>有幾條對稱軸？',AX[k],'幾條');});},
+ p32:function(){var n=cfg().p32.n;return [stp('正方形有幾個一模一樣的角（轉一圈會重合幾次）？',n,'幾個')];},
+ p33:function(){var r=cfg().p33.rows;var s=r.map(function(x,i){var n=0,j;for(j=0;j<x.length;j++)if(x[j]==='#')n++;return stp('左半邊第 '+(i+1)+' 列塗了幾格？',n,'幾格');});s.push(stp('四列加起來，左半邊一共塗了幾格？這就是密碼的數字。',a33(),'幾格'));return s;},
+ p41:function(){return [stp('四角錐的<b>底面</b>是正方形，有幾個？',1,'幾個'),stp('四角錐的<b>側面</b>是三角形，有幾個？',4,'幾個')];},
+ p42:function(){return cfg().p42.h.map(function(r,i){return stp('第 '+(i+1)+' 列：'+r.join(' + ')+' = ？',r.reduce(function(x,y){return x+y;},0),'塊');});},
+ p43:function(){return cfg().p43.nets.map(function(k,i){return stp('展開圖 <b>'+String.fromCharCode(65+i)+'</b> 能折成正方體嗎？能填 1，不能填 0。',folds(NETS[k])?1:0,'1 或 0');});},
+ p51:function(){var n=cfg().p51.cub;return [stp('先換成公分：'+n+' × 50 = ？',n*50,'公分')];},
+ p52:function(){var c=cfg().p52;return [stp('比例尺：圖上 1 公分，是實際幾公尺？',c.per,'公尺')];},
+ p53:function(){var c=cfg().p53;return [stp(c.tl+'是幾毫升？（1 公升 = 1000 毫升）',c.total,'毫升')];}
+};
+function scState(id){S.sc=S.sc||{};return S.sc[id]||0;}
+function scPending(id){return LOW()&&SCF[id]&&id!=='p33'&&scState(id)<SCF[id]().length;}
+function scBlock(id){var steps=SCF[id](),n=scState(id),h='<div class="scaf"><p class="sc-h">一步一步來</p>',i;
+ for(i=0;i<steps.length;i++){
+  if(i<n)h+='<div class="sc-s ok"><span>✓ '+steps[i].q+'</span><b>'+steps[i].a+'</b></div>';
+  else if(i===n)h+='<div class="sc-s cur"><span>'+(i+1)+'. '+steps[i].q+'</span><input class="in sm" id="sc-'+id+'-'+i+'" inputmode="numeric" autocomplete="off" placeholder="'+steps[i].ph+'" aria-label="步驟答案"><button class="btn mini" data-act="scstep" data-id="'+id+'">檢查</button></div>';
+  else h+='<div class="sc-s wait"><span>'+(i+1)+'. …</span></div>';
+ }
+ if(n>=steps.length&&id!=='p33')h+='<p class="note">最後一步：用上面的數字算出答案。</p>';
+ return h+'</div>';}
+function scBody(id,body){var i;if(id==='p33'){i=body.indexOf('</p>')+4;return body.slice(0,i)+scBlock(id)+body.slice(i);}
+ i=body.lastIndexOf('<div class="row">');if(i<0)return body+scBlock(id);
+ return body.slice(0,i)+scBlock(id)+'<div class="row sclock'+(scPending(id)?' locked':'')+'"'+body.slice(i+'<div class="row"'.length);}
+
 /* puzzles */
 var P={
  w0:{title:'數一數石板上的圖形',min:10,
@@ -768,8 +812,8 @@ function gateDone(st){var G=GATES[st];if(st==='warm')return !!S.solved.w0;return
 function puzCard(id){
  var p=P[id];
  if(S.solved[id])return '<section class="card solved"><span class="check" aria-hidden="true">✓</span><div><h3>'+p.title+'</h3><p>'+dyn(p.done)+(S.solved[id]==='pharaoh'?'（法老恩賜）':'')+'</p>'+(p.explain?'<details><summary>看詳解</summary>'+dyn(p.explain)+'</details>':'')+'</div></section>';
- var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+(KP[id]||'')+p.body();
- if(!p.submit||p.submit())h+='<div class="row"><button class="btn" data-act="submit" data-id="'+id+'">送出答案</button></div>';
+ var h='<section class="card puz" data-puz="'+id+'"><header><h3>'+p.title+'</h3><span class="tag">建議 '+p.min+' 分鐘</span></header>'+(KP[id]||'')+(LOW()&&SCF[id]?scBody(id,p.body()):p.body());
+ if(!p.submit||p.submit())h+='<div class="row sclock'+(scPending(id)?' locked':'')+'"><button class="btn" data-act="submit" data-id="'+id+'">送出答案</button></div>';
  h+='<div class="fb" role="status" aria-live="polite"></div>';
  var n=S.hint[id]||0,hs=p.hints(),hl='';
  if(n){hl='<ul class="hints">';for(var i=0;i<n;i++)hl+='<li><b>提示 '+'①②③'.charAt(i)+'</b>　'+hs[i]+'</li>';hl+='</ul>';}
@@ -1033,6 +1077,8 @@ var ACT={
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
  pause:function(){S.running=!S.running;last=Date.now();render();},
  go:function(id,v){var fin=(v==='end'&&S.stage==='final');S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(fin&&!finEl)showFinale();if(v==='g2'&&!S.seen2){S.seen2=true;save();showBoxIntro();}},
+ scstep:function(id,v,b){var st=SCF[id](),n=scState(id),c=b.closest('.puz'),i=c.querySelector('.sc-s.cur input');if(!i)return;
+  if(norm(i.value)===st[n].a){S.sc[id]=n+1;save();sfx('ok');render();}else toast(b,'再想想看，也可以用提示券。',false);},
  submit:function(id,v,b){var p=P[id],c=b.closest('.puz'),vv=vals(c);
   if(!p.check(vv)){toast(b,'還不對，再想想。',false);return;}
   if(p.onOk&&p.onOk()===false){render();celebrate('單字正確！','翻開對應的圖卡');return;}
@@ -1069,7 +1115,7 @@ var ACT={
  restart:function(){if(!S.confirmR){S.confirmR=true;render();return;}var m=S.mute;S=fresh();S.mute=m;render();window.scrollTo(0,0);}
 };
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var f=ACT[b.dataset.act];if(f)f(b.dataset.id,b.dataset.v,b);});
-document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.matches('input'))return;var c=e.target.closest('[data-puz]');if(!c)return;var s=c.querySelector('[data-act="submit"],[data-act="submit-b"],[data-act="checkf"]');if(s)s.click();});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.matches('input'))return;var c=e.target.closest('[data-puz]');if(!c)return;var cu=e.target.closest('.sc-s.cur');var s=cu?c.querySelector('[data-act="scstep"]'):c.querySelector('[data-act="submit"],[data-act="submit-b"],[data-act="checkf"]');if(s)s.click();});
 
 /* ---------- timer ---------- */
 var last=Date.now(),tick=0;

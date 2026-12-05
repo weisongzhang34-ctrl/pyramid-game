@@ -586,6 +586,12 @@ button.mc{cursor:pointer}button.mc:focus-visible{outline:3px solid var(--turq);o
 .mm .k3{border-color:#7FB2F0;box-shadow:0 0 0 2px #7FB2F0 inset}.mm .k3 .tg{background:#7FB2F0}
 .mm .k4{border-color:#F0A0C8;box-shadow:0 0 0 2px #F0A0C8 inset}.mm .k4 .tg{background:#F0A0C8}
 .mm-s{text-align:center}.mm-s b{color:var(--gold);font:700 1.1rem var(--f-n)}
+.clive{background:var(--night);border:1.5px dashed var(--gold-d);border-radius:12px;padding:10px 12px;margin:12px 0;text-align:center}
+.clive h4{margin:0 0 4px;color:var(--gold);font-size:1rem}
+.clive svg{width:min(230px,70vw);height:auto;display:block;margin:6px auto}
+.clive .row{justify-content:center;gap:8px}
+.ck-s{margin:6px 0 0;font-size:.95rem;color:var(--sand);min-height:1.5em}.ck-s b{font:700 1.05rem var(--f-n);color:var(--gold)}.ck-s .ok{color:var(--turq);font-weight:700}
+.ckw0{fill:rgba(85,199,185,.5);stroke:#0D1730;stroke-width:.5}.ckw1{fill:rgba(227,180,85,.5);stroke:#0D1730;stroke-width:.5}.ck-q{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;min-height:26px}.clive svg.ckc{width:30px;height:30px;margin:0;display:inline-block}.ckc path{stroke:#0D1730;stroke-width:1}.ckg{width:10px}
 </style><script>window.__DEMO=true;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -914,7 +920,7 @@ var P={
   done:function(){return '分針轉了 '+a12()+' 個直角，得到數字 '+a12();},
   explain:function(){var c=cfg().p12,mins=(c.h2*60+c.m2)-(c.h1*60+c.m1);return '從 '+c.h1+':'+two(c.m1)+' 走到 '+c.h2+':'+two(c.m2)+'，共 '+mins+' 分鐘。分針每 15 分鐘轉 1 個直角，'+mins+' ÷ 15 = '+a12()+'。';},
   hints:function(){return ['先算兩個時間相差幾分鐘。','分針走 15 分鐘，剛好轉 1 個直角（90°）。','把相差的分鐘數除以 15。'];},
-  body:function(){var c=cfg().p12;return '<p>日晷旁有一座古老的鐘。下面是出發和到達的時間。從出發到到達，<b>分針</b>一共轉了幾個直角？（分針走 15 分鐘轉 1 個直角）</p><div class="clks">'+clockSVG(c.h1,c.m1,'出發 '+c.h1+':'+two(c.m1))+clockSVG(c.h2,c.m2,'到達 '+c.h2+':'+two(c.m2))+'</div><div class="row">'+inp('p12','a','','幾個直角')+'</div>';},
+  body:function(){var c=cfg().p12;return '<p>日晷旁有一座古老的鐘。下面是出發和到達的時間。從出發到到達，<b>分針</b>一共轉了幾個直角？（分針走 15 分鐘轉 1 個直角）</p><div class="clks">'+clockSVG(c.h1,c.m1,'出發 '+c.h1+':'+two(c.m1))+clockSVG(c.h2,c.m2,'到達 '+c.h2+':'+two(c.m2))+'</div>'+ckLive()+'<div class="row">'+inp('p12','a','','幾個直角')+'</div>';},
   check:function(v){return v.a===''+a12();}},
  p13:{title:'三角形的第三個角',min:10,
   done:function(){return '答案是 '+a13()+' 度，得到數字 '+a13();},
@@ -1290,6 +1296,29 @@ function mmCards(){return cfg().p11.angles.map(function(a,i){var k=mmWho(i),c=an
  return c.replace('<div class="angc">','<button type="button" class="angc'+(k>-1?' done k'+(k%5):(MMS===i?' sel':''))+'" data-act="mm" data-id="'+i+'"'+(k>-1?' aria-disabled="true"':'')+' aria-label="'+a+' 度'+(k>-1?'，已配成第 '+(k+1)+' 對':'')+'">'+(k>-1?'<span class="tg">第 '+(k+1)+' 對</span>':'')).replace(/<\/div>$/,'</button>');}).join('');}
 function mmStatus(){return '已配成 <b>'+mmPairs().length+'</b> 對'+(MMS!==null?'　（已選 '+cfg().p11.angles[MMS]+'°，再點一個角）':'');}
 function mmDraw(c){c.querySelector('.mm').innerHTML=mmCards();c.querySelector('.mm-s').innerHTML=mmStatus();}
+/* 1-2: live clock, the minute hand walks 15 minutes per press */
+var CK={k:0,a:0,raf:0};
+function ckStart(){var c=cfg().p12;return c.h1*60+c.m1;}
+function ckEnd(){var c=cfg().p12;return c.h2*60+c.m2;}
+function ckSvg(t){
+ var t0=ckStart(),rd=function(z){return (z-90)*Math.PI/180;},P=function(r,deg){return (50+r*Math.cos(rd(deg))).toFixed(2)+' '+(50+r*Math.sin(rd(deg))).toFixed(2);},g='',s,i,a,x1,y1;
+ for(s=0;s*15<t-t0-1e-6;s++){var m1=t0+s*15,m2=Math.min(t,t0+(s+1)*15),r=40-Math.floor(s/4)*8,d1=(m1%60)*6,d2=d1+(m2-m1)*6;
+  g+='<path class="ckw'+(s%2)+'" d="M50 50L'+P(r,d1)+'A'+r+' '+r+' 0 0 1 '+P(r,d2)+'Z"/>';}
+ var ticks='';for(i=0;i<12;i++){a=i*30;ticks+='<path class="fl" d="M'+P(38,a)+'L'+P(43,a)+'"/>';}
+ var hh=((t/60)%12)*30,mm=(t%60)*6;
+ return '<svg viewBox="0 0 100 100" role="img" aria-label="可以轉動的時鐘"><circle class="ff" cx="50" cy="50" r="46"/>'+g+ticks+txt(50,23,'12','ft s')+txt(80,54,'3','ft s')+txt(50,86,'6','ft s')+txt(20,54,'9','ft s')+
+  '<path class="hh" d="M50 50L'+P(22,hh)+'"/><path class="mh" d="M50 50L'+P(35,mm)+'"/><circle cx="50" cy="50" r="3" fill="var(--gold)"/></svg>';}
+function ckChips(){var h='',i;for(i=0;i<CK.k;i++)h+='<svg viewBox="0 0 20 20" class="ckc ckw'+(i%2)+'" aria-hidden="true"><path d="M3 17V3A14 14 0 0 1 17 17Z"/></svg>'+(i%4===3&&i<CK.k-1?'<span class="ckg"></span>':'');return h||'<span class="note">（分針還沒動）</span>';}
+function ckTime(t){t=Math.round(t);return Math.floor(t/60)+':'+two(t%60);}
+function ckMsg(){var t=ckStart()+CK.k*15;if(t>=ckEnd())return '<span class="ok">到達 '+ckTime(t)+' 了！</span>數一數分針掃過幾塊彩色扇形（下面一塊就是 1 個直角），那就是答案。';
+ return CK.k?'現在 <b>'+ckTime(t)+'</b>，還沒到 '+ckTime(ckEnd())+'，繼續轉。':'現在是出發的 <b>'+ckTime(t)+'</b>，按「分針走 15 分鐘」開始。';}
+function ckLive(){if(ckStart()+CK.k*15>ckEnd())CK.k=0;CK.a=CK.k;var t=ckStart()+CK.k*15;
+ return '<div class="clive" id="ckLive"><h4>動手轉轉看</h4><p class="note" style="margin:0">每按一次，分針走 15 分鐘，也就是轉 1 個直角（90°），掃過的地方會塗上顏色。轉一圈以後，扇形會往內一圈。</p><div class="ck-v">'+ckSvg(t)+'</div><div class="ck-q">'+ckChips()+'</div><p class="ck-s" aria-live="polite">'+ckMsg()+'</p><div class="row"><button type="button" class="btn ghost mini" data-act="ck" data-v="-1">↺ 退回 15 分鐘</button><button type="button" class="btn mini" data-act="ck" data-v="1"'+(t>=ckEnd()?' disabled':'')+'>分針走 15 分鐘 ↻</button><button type="button" class="btn ghost mini" data-act="ck" data-v="0">重來</button></div></div>';}
+function ckDraw(){var el=document.getElementById('ckLive');if(!el)return;var t=ckStart()+CK.a*15;el.querySelector('.ck-v').innerHTML=ckSvg(t);el.querySelector('.ck-s').innerHTML=ckMsg();el.querySelector('.ck-q').innerHTML=ckChips();el.querySelector('[data-v="1"]').disabled=ckStart()+CK.k*15>=ckEnd();}
+function ckGo(v){var n=v===0?0:Math.max(0,Math.min(CK.k+v,(ckEnd()-ckStart())/15));if(n===CK.k&&v!==0)return;var from=CK.a,to=n,t0=null;CK.k=n;cancelAnimationFrame(CK.raf);
+ if(v===0||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){CK.a=n;ckDraw();return;}
+ function fr(ts){if(!document.getElementById('ckLive'))return;if(t0===null)t0=ts;var x=Math.min(1,(ts-t0)/600);CK.a=from+(to-from)*(1-Math.pow(1-x,3));ckDraw();if(x<1)CK.raf=requestAnimationFrame(fr);else{CK.a=to;ckDraw();try{tone(ckStart()+CK.k*15>=ckEnd()?784:523,0,.12,'triangle',.06);}catch(e){}}}
+ CK.raf=requestAnimationFrame(fr);}
 function pairFig(a,b,i){
  var rd=function(z){return z*Math.PI/180;},vx=70,vy=62,L=52,r=20,ex=vx+L*Math.cos(rd(a)),ey=vy-L*Math.sin(rd(a)),ax=vx+r*Math.cos(rd(a)),ay=vy-r*Math.sin(rd(a)),r2=14,bx=vx+r2*Math.cos(rd(a)),by=vy-r2*Math.sin(rd(a)),d=(i*0.5).toFixed(1);
  var arcA=a===90?'<path class="pa-a" d="M'+(vx+11)+' '+vy+'V'+(vy-11)+'H'+vx+'"/>':'<path class="pa-a" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'"/>';
@@ -1630,6 +1659,7 @@ function showFinale(cb){
  at(41500,close);
 }
 var ACT={
+ ck:function(id,v){ckGo(+v);},
  mm:function(id,v,b){var i=+id,g=cfg().p11.angles,c=b.closest('.puz');if(!c||mmWho(i)>-1)return;
   if(MMS===null||MMS===i){MMS=(MMS===i?null:i);mmDraw(c);return;}
   var j=MMS,s=g[i]+g[j];MMS=null;

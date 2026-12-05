@@ -573,6 +573,19 @@ button.mc{cursor:pointer}button.mc:focus-visible{outline:3px solid var(--turq);o
 .pyx div{display:flex;gap:4px}
 .pyx span{min-width:3em;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--night);font:700 .95rem var(--f-n);color:var(--sand);text-align:center}
 .pyx .top span{border-color:var(--gold);color:var(--gold)}
+.mm .angc{cursor:pointer;font:inherit;color:inherit;position:relative;transition:transform .15s,border-color .15s}
+.mm .angc:hover{border-color:var(--gold-d)}
+.mm .angc:focus-visible{outline:3px solid var(--turq);outline-offset:1px}
+.mm .angc.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;transform:translateY(-2px)}
+.mm .angc.done{cursor:default;opacity:.92}
+.mm .angc.no{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+.mm .angc .tg{position:absolute;top:4px;left:6px;font:700 .72rem var(--f-n);padding:1px 6px;border-radius:99px;color:var(--night)}
+.mm .k0{border-color:#55C7B9;box-shadow:0 0 0 2px #55C7B9 inset}.mm .k0 .tg{background:#55C7B9}
+.mm .k1{border-color:#E3B455;box-shadow:0 0 0 2px #E3B455 inset}.mm .k1 .tg{background:#E3B455}
+.mm .k2{border-color:#B79CF0;box-shadow:0 0 0 2px #B79CF0 inset}.mm .k2 .tg{background:#B79CF0}
+.mm .k3{border-color:#7FB2F0;box-shadow:0 0 0 2px #7FB2F0 inset}.mm .k3 .tg{background:#7FB2F0}
+.mm .k4{border-color:#F0A0C8;box-shadow:0 0 0 2px #F0A0C8 inset}.mm .k4 .tg{background:#F0A0C8}
+.mm-s{text-align:center}.mm-s b{color:var(--gold);font:700 1.1rem var(--f-n)}
 </style><script>window.__DEMO=true;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -895,6 +908,7 @@ var P={
   explain:function(){var ls=cfg().p11.angles.filter(function(a){return a>90&&a<180;});return '鈍角是大於 90° 且小於 180° 的角：'+ls.map(function(a){return a+'°';}).join('、')+'，共 '+ls.length+' 個。90° 是直角，180° 是平角，大於 180° 的不是鈍角。';},
   hints:function(){return ['鈍角比直角（90°）大，但比平角（180°）小。','90° 剛好是直角，不算鈍角；180° 是平角，也不算。','一個一個檢查：大於 90° 並且小於 180°，才算一個。'];},
   body:function(){return '<p>日晷的石板上刻了下面這些角。請數數看，<b>鈍角</b>有幾個？</p><div class="angs">'+cfg().p11.angles.map(angleCell).join('')+'</div><div class="row">'+inp('p11','a','','幾個')+'</div>';},
+  submit:function(){return !cfg().p11.hard;},
   check:function(v){return v.a===''+a11();}},
  p12:{title:'日晷的指針',min:10,
   done:function(){return '分針轉了 '+a12()+' 個直角，得到數字 '+a12();},
@@ -997,7 +1011,7 @@ var HP={
   done:function(){return '共有 '+a11()+' 對，得到數字 '+a11();},
   explain:function(){var g=cfg().p11.angles,o=[],i,j;for(i=0;i<g.length;i++)for(j=i+1;j<g.length;j++)if(g[i]+g[j]===180)o.push(g[i]+'° + '+g[j]+'°');return '加起來是 180° 的有：'+o.join('、')+'，共 '+o.length+' 對。';},
   hints:function(){return ['兩個角加起來剛好 180°，就拼成一個平角。','先從 '+cfg().p11.angles[0]+'° 開始，想想它需要配多少度：180 − '+cfg().p11.angles[0]+'。','一個角只配一次，兩個 90° 也可以配成一對。'];},
-  body:function(){return '<p>日晷的石板上刻了下面這些角。每一組<b>兩個角加起來剛好是 180°（平角）</b>就算一對。一共有幾對？（每個角只能用一次）</p><div class="angs">'+cfg().p11.angles.map(angleCell).join('')+'</div><div class="row">'+inp('p11','a','','幾對')+'</div>';}},
+  body:function(){return '<p>日晷的石板上刻了下面這些角。來玩<b>對對碰</b>：點兩個角，如果加起來剛好是 <b>180°（平角）</b>，它們就配成一對。把能配的全部配完，一共有幾對？（每個角只能用一次）</p><div class="angs mm">'+mmCards()+'</div><p class="note mm-s" aria-live="polite">'+mmStatus()+'</p><div class="fb" role="status" aria-live="polite"></div>';}},
  p13:{title:'三角形的第三個角',
   done:function(){return '答案是 '+a13()+' 度，得到數字 '+a13();},
   explain:function(){var c=cfg().p13;return c.kind==='double'?'另一個角是 '+c.a+'° × 2 = '+(2*c.a)+'°，第三個角 = 180 − '+c.a+' − '+(2*c.a)+' = '+a13()+'°。':'設頂角是 1 份，兩個底角各 2 份，共 1 + 2 + 2 = 5 份，180 ÷ 5 = '+a13()+'，頂角是 '+a13()+'°。';},
@@ -1268,6 +1282,14 @@ var BX={
  b4:function(){var n=S.level==='high'?4:3;return exl(['塗到 3 面的是 8 個角；塗到 2 面的在「邊的中間」；塗到 1 面的在「面的中間」。','正方體有 12 條邊，每條邊上有 '+n+' 個小正方體，扣掉兩端的角，中間剩 '+n+' − 2 = '+(n-2)+' 個。','12 × '+(n-2)+' = <b>'+12*(n-2)+'</b> 個。']);},
  b5:function(){var h=S.level==='high',L=h?500:200,W=h?400:100;return exl(['1 公頃 = 100 × 100 = 10000 平方公尺。','土地面積 = '+L+' × '+W+' = '+(L*W)+' 平方公尺。',(L*W)+' ÷ 10000 = <b>'+(L*W/10000)+'</b> 公頃。（也可以想成：長有 '+(L/100)+' 個 100 公尺，寬有 '+(W/100)+' 個，'+(L/100)+' × '+(W/100)+' = '+(L*W/10000)+' 塊 1 公頃。）']);}
 };
+/* 1-1 (mid/high): matching game for supplementary angles */
+var MMS=null;
+function mmPairs(){S.mp=S.mp||[];return S.mp;}
+function mmWho(i){var p=mmPairs(),k;for(k=0;k<p.length;k++)if(p[k][0]===i||p[k][1]===i)return k;return -1;}
+function mmCards(){return cfg().p11.angles.map(function(a,i){var k=mmWho(i),c=angleCell(a);
+ return c.replace('<div class="angc">','<button type="button" class="angc'+(k>-1?' done k'+(k%5):(MMS===i?' sel':''))+'" data-act="mm" data-id="'+i+'"'+(k>-1?' aria-disabled="true"':'')+' aria-label="'+a+' 度'+(k>-1?'，已配成第 '+(k+1)+' 對':'')+'">'+(k>-1?'<span class="tg">第 '+(k+1)+' 對</span>':'')).replace(/<\/div>$/,'</button>');}).join('');}
+function mmStatus(){return '已配成 <b>'+mmPairs().length+'</b> 對'+(MMS!==null?'　（已選 '+cfg().p11.angles[MMS]+'°，再點一個角）':'');}
+function mmDraw(c){c.querySelector('.mm').innerHTML=mmCards();c.querySelector('.mm-s').innerHTML=mmStatus();}
 function pairFig(a,b,i){
  var rd=function(z){return z*Math.PI/180;},vx=70,vy=62,L=52,r=20,ex=vx+L*Math.cos(rd(a)),ey=vy-L*Math.sin(rd(a)),ax=vx+r*Math.cos(rd(a)),ay=vy-r*Math.sin(rd(a)),r2=14,bx=vx+r2*Math.cos(rd(a)),by=vy-r2*Math.sin(rd(a)),d=(i*0.5).toFixed(1);
  var arcA=a===90?'<path class="pa-a" d="M'+(vx+11)+' '+vy+'V'+(vy-11)+'H'+vx+'"/>':'<path class="pa-a" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'"/>';
@@ -1608,6 +1630,13 @@ function showFinale(cb){
  at(41500,close);
 }
 var ACT={
+ mm:function(id,v,b){var i=+id,g=cfg().p11.angles,c=b.closest('.puz');if(!c||mmWho(i)>-1)return;
+  if(MMS===null||MMS===i){MMS=(MMS===i?null:i);mmDraw(c);return;}
+  var j=MMS,s=g[i]+g[j];MMS=null;
+  if(s===180){mmPairs().push([j,i]);save();sfx('ok');mmDraw(c);var f=c.querySelector('.fb');f.textContent=g[j]+'° + '+g[i]+'° = 180°，配成一對！';f.className='fb ok';
+   if(mmPairs().length>=a11())setTimeout(function(){solve('p11','ok');},700);return;}
+  mmDraw(c);[i,j].forEach(function(x){var e=c.querySelector('.mm [data-id="'+x+'"]');if(e){e.classList.add('no');setTimeout(function(){e.classList.remove('no');},700);}});
+  var fb=c.querySelector('.fb');fb.textContent=g[j]+'° + '+g[i]+'° = '+s+'°，'+(s>180?'超過':'不到')+' 180°，再找找看。';fb.className='fb bad';sfx('bad');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');},
  v3rot:function(id,v){V3S[id].yaw+=(+v)*Math.PI/6;v3draw(id);},
  v3flip:function(id){V3S[id].low=!V3S[id].low;v3draw(id);},
  v3sep:function(id){V3S[id].sep=!V3S[id].sep;v3draw(id);},

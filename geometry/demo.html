@@ -540,6 +540,39 @@ button.mc{cursor:pointer}button.mc:focus-visible{outline:3px solid var(--turq);o
 .sc-s.wait{color:var(--mute)}
 .in.sm{width:5.2em;min-height:42px;font-size:1.1rem}
 .sclock.locked{display:none}
+.card.solved>div{flex:1;min-width:0}
+.v3{margin:12px auto;max-width:380px;text-align:center}
+.v3-v{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.v3-v:active{cursor:grabbing}
+.v3-v svg{width:100%;height:auto;display:block;background:var(--night);border:1px solid var(--line);border-radius:12px}
+.v3-v polygon{stroke:#0D1730;stroke-width:1.3;stroke-linejoin:round}
+.v3-v polygon.glue{stroke:#7A2A22;stroke-dasharray:5 3}
+.v3-v text{fill:#0D1730;font:700 13px var(--f-n);text-anchor:middle;pointer-events:none}
+.v3 .row{justify-content:center;margin:6px 0 0;gap:6px}
+.v3 .btn.on{background:var(--gold);color:var(--night)}
+.v3-s{margin:6px 0 0;font-size:.92rem;color:var(--sand);min-height:1.4em}
+.v3-s .ok{color:var(--turq);font-weight:700}.v3-s .ng{color:var(--bad);font-weight:700}
+.v3 figcaption{font-size:.85rem;color:var(--mute);margin-top:4px}
+.v3-r{width:100%;max-width:260px;accent-color:var(--gold)}
+.v3 .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:.82rem;color:var(--mute);margin-top:4px}
+.v3 .lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.gcell{fill:rgba(227,180,85,.14);stroke:rgba(227,180,85,.55);stroke-width:1}
+.gout{fill:none;stroke:var(--gold);stroke-width:2.2}
+.ghole{fill:rgba(238,130,116,.28);stroke:var(--bad);stroke-width:2;stroke-dasharray:5 3}
+.ft.bad{fill:var(--bad)}
+.axl{stroke:var(--bad);stroke-width:1.8;stroke-dasharray:4 3;fill:none}
+.angc.hit{border-color:var(--turq);box-shadow:0 0 0 1px var(--turq) inset}
+.angc small{display:block;font-size:.78rem;color:var(--mute)}
+.mc.hl{outline:2px solid var(--turq);outline-offset:1px}
+.mc.mi.on{background:var(--turq);border-color:var(--turq)}
+.seg{fill:rgba(85,199,185,.22);stroke:var(--turq);stroke-width:1.5}
+.seg.alt{fill:rgba(227,180,85,.22);stroke:var(--gold)}
+.cup{fill:rgba(85,199,185,.35);stroke:var(--turq);stroke-width:1.5}
+.xfig{margin:8px 0}
+.pyx{display:grid;gap:4px;justify-items:center;margin:8px 0}
+.pyx div{display:flex;gap:4px}
+.pyx span{min-width:3em;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--night);font:700 .95rem var(--f-n);color:var(--sand);text-align:center}
+.pyx .top span{border-color:var(--gold);color:var(--gold)}
 </style><script>window.__DEMO=true;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1032,6 +1065,209 @@ var HP={
    base[k]=function(){return cfg()[id].hard?h[k].apply(this,arguments):(b?b.apply(this,arguments):undefined);};});
   (function(orig){Object.defineProperty(base,'title',{get:function(){return (cfg()[id]&&cfg()[id].hard)?h.title:orig;},configurable:true});})(base.title);});
 })();
+/* ---------- 3D viewer (shown after solving) ---------- */
+var V3S={},V3R={},V3D=null;
+function vadd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function vmul(a,s){return [a[0]*s,a[1]*s,a[2]*s];}
+function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function vnorm(a){var l=Math.sqrt(vdot(a,a))||1;return vmul(a,1/l);}
+function vavg(ps){var s=[0,0,0];ps.forEach(function(p){s=vadd(s,p);});return vmul(s,1/ps.length);}
+function newell(ps){var n=[0,0,0],i,a,b;for(i=0;i<ps.length;i++){a=ps[i];b=ps[(i+1)%ps.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}return vnorm(n);}
+function v3st(k,d){if(!V3S[k])V3S[k]=d;return V3S[k];}
+function v3box(pts){var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];pts.forEach(function(p){for(var i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}});var c=vmul(vadd(lo,hi),.5),r=0;pts.forEach(function(p){var d=vsub(p,c);r=Math.max(r,Math.sqrt(vdot(d,d)));});return {c:c,r:r};}
+function v3shade(h,k){var c=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});return 'rgb('+c.map(function(x){return Math.round(Math.min(255,x*k));}).join(',')+')';}
+/* faces: {p:[[x,y,z]..], col:'#rrggbb', o:[x,y,z] (closed solid: hide faces turned away) | none (two-sided, back side darker), lab, glue} */
+function v3svg(faces,st,box,lbl){
+ var S0=44,yaw=st.yaw,pitch=st.low?-0.5:0.55,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),V=[0,cp,sp],L=vnorm([-0.45,0.55,0.75]),list=[];
+ function rot(p){p=vsub(p,box.c);return [p[0]*cy-p[1]*sy,p[0]*sy+p[1]*cy,p[2]];}
+ function pr(p){return [p[0]*S0,(p[1]*sp-p[2]*cp)*S0];}
+ faces.forEach(function(f){var q=f.p.map(rot),n=newell(q),c=vavg(q),back=false;
+  if(f.o){if(vdot(n,vsub(c,rot(f.o)))<0)n=vmul(n,-1);if(vdot(n,V)<=1e-6)return;}
+  else if(vdot(n,V)<0){n=vmul(n,-1);back=true;}
+  var k=0.62+0.42*Math.max(0,vdot(n,L));if(back)k*=0.78;
+  list.push({d:vdot(c,V)+(f.lift||0),pts:q.map(pr),fill:v3shade(f.col,k),lab:f.lab,cen:pr(c),glue:f.glue});});
+ list.sort(function(a,b){return a.d-b.d;});
+ var R=box.r*S0+14,g='';
+ list.forEach(function(f){g+='<polygon'+(f.glue?' class="glue"':'')+' fill="'+f.fill+'" points="'+f.pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+  if(f.lab)g+='<text x="'+f.cen[0].toFixed(1)+'" y="'+(f.cen[1]+4.5).toFixed(1)+'">'+f.lab+'</text>';});
+ return '<svg viewBox="'+(-R).toFixed(1)+' '+(-R).toFixed(1)+' '+(2*R).toFixed(1)+' '+(2*R).toFixed(1)+'" role="img" aria-label="'+lbl+'">'+g+'</svg>';
+}
+function v3draw(k){var f=V3R[k];if(!f)return;var r=f(),st=V3S[k];
+ document.querySelectorAll('[data-v3="'+k+'"]').forEach(function(el){el.querySelector('.v3-v').innerHTML=r[0];var s=el.querySelector('.v3-s');if(s)s.innerHTML=r[1]||'';
+  var fb=el.querySelector('[data-act="v3flip"]');if(fb)fb.textContent=st.low?'從上面看':'從下面看';
+  var sb=el.querySelector('[data-act="v3sep"]');if(sb)sb.textContent=st.sep?'黏起來':'分開看';
+  var rg=el.querySelector('.v3-r');if(rg)rg.value=Math.round((st.t||0)*100);
+  el.querySelectorAll('[data-act="v3net"]').forEach(function(b){b.classList.toggle('on',+b.dataset.v===st.net);});});}
+function v3fig(k,extra,cap){var r=V3R[k](),st=V3S[k];
+ return '<figure class="v3" data-v3="'+k+'"><div class="v3-v">'+r[0]+'</div><p class="v3-s" aria-live="polite">'+(r[1]||'')+'</p><div class="row"><button type="button" class="btn ghost mini" data-act="v3rot" data-id="'+k+'" data-v="-1">↺ 向左轉</button><button type="button" class="btn ghost mini" data-act="v3rot" data-id="'+k+'" data-v="1">向右轉 ↻</button><button type="button" class="btn ghost mini" data-act="v3flip" data-id="'+k+'">'+(st.low?'從上面看':'從下面看')+'</button></div>'+(extra||'')+'<figcaption>'+cap+'</figcaption></figure>';}
+document.addEventListener('pointerdown',function(e){var v=e.target.closest&&e.target.closest('.v3-v');if(!v||e.button>0)return;var k=v.parentNode.getAttribute('data-v3');if(!V3S[k])return;V3D={k:k,x:e.clientX,y0:V3S[k].yaw};try{v.setPointerCapture(e.pointerId);}catch(x){}});
+document.addEventListener('pointermove',function(e){if(!V3D)return;V3S[V3D.k].yaw=V3D.y0-(e.clientX-V3D.x)*0.012;v3draw(V3D.k);});
+['pointerup','pointercancel'].forEach(function(t){document.addEventListener(t,function(){V3D=null;});});
+document.addEventListener('input',function(e){if(!e.target.classList||!e.target.classList.contains('v3-r'))return;var k=e.target.dataset.id,st=V3S[k];if(!st)return;cancelAnimationFrame(st.raf);st.t=e.target.value/100;v3draw(k);});
+function v3play(k){var st=V3S[k],t0=null;cancelAnimationFrame(st.raf);
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){st.t=1;v3draw(k);return;}
+ st.t=0;function fr(ts){if(!document.querySelector('[data-v3="'+k+'"]'))return;if(t0===null)t0=ts;var x=Math.min(1,(ts-t0)/1800);st.t=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;v3draw(k);if(x<1)st.raf=requestAnimationFrame(fr);}
+ st.raf=requestAnimationFrame(fr);}
+
+var C3={a:'#E3B455',b:'#55C7B9',r:'#EE8274',s:'#F0E4C6'};
+/* 4-1 solids */
+function sq4(cx,cy,z,a){return [[cx-a,cy-a,z],[cx+a,cy-a,z],[cx+a,cy+a,z],[cx-a,cy+a,z]];}
+function pyrSides(B,T){var s=[],i;for(i=0;i<B.length;i++)s.push([B[i],B[(i+1)%B.length],T]);return s;}
+function solidFaces(sep){
+ var lv=S.level,F=[],n=0,add=function(p,col,o,glue){F.push({p:p,col:col,o:o,glue:glue,lab:glue?'貼':''+(++n)});};
+ if(lv==='low'){var B=sq4(0,0,0,1.2),T=[0,0,1.8],o=[0,0,.45];add(B,C3.a,o);pyrSides(B,T).forEach(function(p){add(p,C3.b,o);});return F;}
+ if(lv==='mid'){var g=sep?1.3:0,oc=[0,0,1],cb=sq4(0,0,0,1),ct=sq4(0,0,2,1),pb=sq4(0,0,2+g,1),ap=[0,0,3.6+g],op=[0,0,2.4+g],i;
+  add(cb,C3.a,oc);for(i=0;i<4;i++)add([cb[i],cb[(i+1)%4],ct[(i+1)%4],ct[i]],C3.a,oc);
+  pyrSides(pb,ap).forEach(function(p){add(p,C3.b,op);});
+  if(sep){add(ct,C3.r,oc,1);add(pb,C3.r,op,1);}return F;}
+ var tri=function(x){return [[x,-1.1,0],[x,1.1,0],[x,0,1.8]];},x0=-1.7,x1=0.7,g2=sep?1.2:0,A=tri(x0),Bq=tri(x1),Tb=tri(x1+g2),apx=[x1+g2+1.5,0,0.6],o1=[(x0+x1)/2,0,.6],o2=[x1+g2+.4,0,.6],j;
+ add(A,C3.a,o1);for(j=0;j<3;j++)add([A[j],A[(j+1)%3],Bq[(j+1)%3],Bq[j]],C3.a,o1);
+ pyrSides(Tb,apx).forEach(function(p){add(p,C3.b,o2);});
+ if(sep){add(Bq,C3.r,o1,1);add(Tb,C3.r,o2,1);}return F;}
+V3R.p41=function(){var st=v3st('p41',{yaw:-0.6}),F=solidFaces(st.sep),all=[];solidFaces(true).concat(solidFaces(false)).forEach(function(f){all=all.concat(f.p);});
+ var n=F.filter(function(f){return !f.glue;}).length;
+ return [v3svg(F,st,v3box(all),'立體圖：可以旋轉的立體'),st.sep?'紅色的兩個面會黏在一起，藏到裡面看不見。':'外面看得到的面，一共編了 <b>'+n+'</b> 個號碼。'];};
+function solidFig(){var lv=S.level,cap={low:'金色是底面（從下面看才看得到），藍綠色是 4 個三角形側面。轉一轉，數數看每個號碼。',mid:'金色是正方體，藍綠色是四角錐。按「分開看」，紅色是黏住的面。',high:'金色是三角柱，藍綠色是三角錐。按「分開看」，紅色是黏住的面。'}[lv];
+ return v3fig('p41',lv==='low'?'':'<div class="row"><button type="button" class="btn ghost mini" data-act="v3sep" data-id="p41">'+(v3st('p41',{yaw:-0.6}).sep?'黏起來':'分開看')+'</button></div>',cap);}
+
+/* 4-3 nets folding */
+function netCells(rows){var L=[];rows.forEach(function(r,i){for(var j=0;j<r.length;j++)if(r[j]==='#')L.push([i,j]);});return L;}
+function netFold(rows,t){
+ var list=netCells(rows),has={},out={},D=[[-1,0],[1,0],[0,-1],[0,1]],root=list[0],best=-1,ang=t*Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang);
+ list.forEach(function(q){has[q.join(',')]=1;});
+ list.forEach(function(q){var k=0;D.forEach(function(d){if(has[(q[0]+d[0])+','+(q[1]+d[1])])k++;});if(k>best){best=k;root=q;}});
+ out[root.join(',')]={c:[root[1]+.5,root[0]+.5,0],a:[1,0,0],b:[0,1,0],n:[0,0,1],root:1};var Q=[root];
+ while(Q.length){var p=Q.shift(),P=out[p.join(',')];
+  D.forEach(function(d){var q=[p[0]+d[0],p[1]+d[1]],key=q.join(',');if(!has[key]||out[key])return;
+   var u=vadd(vmul(P.b,d[0]),vmul(P.a,d[1])),u2=vadd(vmul(u,ca),vmul(P.n,sa)),n2=vsub(vmul(P.n,ca),vmul(u,sa));
+   var R=function(v){var al=vdot(v,u),ga=vdot(v,P.n);return vadd(vadd(vsub(vsub(v,vmul(u,al)),vmul(P.n,ga)),vmul(u2,al)),vmul(n2,ga));};
+   out[key]={c:vadd(vadd(P.c,vmul(u,.5)),vmul(u2,.5)),a:R(P.a),b:R(P.b),n:n2};Q.push(q);});}
+ return list.map(function(q){var c=out[q.join(',')],h=vmul(c.a,.5),v=vmul(c.b,.5);c.p=[vsub(vsub(c.c,h),v),vsub(vadd(c.c,h),v),vadd(vadd(c.c,h),v),vadd(vsub(c.c,h),v)];return c;});}
+function netClash(rows){var f=netFold(rows,1),seen={},bad={};f.forEach(function(c,i){var k=c.c.map(function(x){return Math.round(x*10);}).join(',');if(k in seen){bad[i]=1;bad[seen[k]]=1;}else seen[k]=i;});return bad;}
+V3R.p43=function(){var nets=cfg().p43.nets,st=v3st('p43',{yaw:-0.5,net:0,t:0});if(st.net>=nets.length)st.net=0;
+ var rows=NETS[nets[st.net]],f=netFold(rows,st.t),f1=netFold(rows,1),bad=netClash(rows),ok=folds(rows),done=st.t>0.98,all=[],L=String.fromCharCode(65+st.net);
+ f.concat(f1).forEach(function(c){all=all.concat(c.p);});
+ var F=f.map(function(c,i){return {p:c.p,col:done&&bad[i]?C3.r:(c.root?C3.a:C3.b),lab:c.root?'底':'',lift:done&&bad[i]?0.01:0};});
+ var msg=!done?'展開圖 '+L+'：拉動滑桿，或按「折起來」。':(ok?'<span class="ok">✓ 展開圖 '+L+' 能折成正方體</span>：6 個面剛好圍成一個盒子，沒有重疊。':'<span class="ng">✗ 展開圖 '+L+' 折不成</span>：紅色的面疊在同一個位置，另一邊就缺了一個面（轉一轉找找破洞）。');
+ return [v3svg(F,st,v3box(all),'展開圖 '+L+' 折成立體的樣子'),msg];};
+function netFig(){var nets=cfg().p43.nets,st=v3st('p43',{yaw:-0.5,net:0,t:0}),b='';
+ nets.forEach(function(k,i){b+='<button type="button" class="btn ghost mini'+(i===st.net?' on':'')+'" data-act="v3net" data-id="p43" data-v="'+i+'">'+String.fromCharCode(65+i)+'</button>';});
+ return v3fig('p43','<div class="row">'+b+'</div><div class="row"><input type="range" class="v3-r" data-id="p43" min="0" max="100" value="'+Math.round(st.t*100)+'" aria-label="折的程度"><button type="button" class="btn mini" data-act="v3fold" data-id="p43">▶ 折起來</button></div>','選一張展開圖，按「折起來」看它變成立體。金色的「底」不動，其他面往上折。');}
+
+/* bonus 4: painted big cube */
+V3R.b4=function(){var n=S.level==='high'?4:3,st=v3st('b4',{yaw:-0.6}),F=[],o=[n/2,n/2,n/2],i,j,
+ col=function(x,y,z){var e=0;[x,y,z].forEach(function(v){if(v===0||v===n-1)e++;});return e===2?C3.r:e===3?C3.s:C3.b;};
+ for(i=0;i<n;i++)for(j=0;j<n;j++){
+  F.push({p:[[i,j,0],[i+1,j,0],[i+1,j+1,0],[i,j+1,0]],o:o,col:col(i,j,0)});F.push({p:[[i,j,n],[i+1,j,n],[i+1,j+1,n],[i,j+1,n]],o:o,col:col(i,j,n-1)});
+  F.push({p:[[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]],o:o,col:col(i,0,j)});F.push({p:[[i,n,j],[i+1,n,j],[i+1,n,j+1],[i,n,j+1]],o:o,col:col(i,n-1,j)});
+  F.push({p:[[0,i,j],[0,i+1,j],[0,i+1,j+1],[0,i,j+1]],o:o,col:col(0,i,j)});F.push({p:[[n,i,j],[n,i+1,j],[n,i+1,j+1],[n,i,j+1]],o:o,col:col(n-1,i,j)});}
+ return [v3svg(F,st,v3box([[0,0,0],[n,n,n]]),n+' × '+n+' × '+n+' 大正方體'),'紅色的小正方體剛好 2 面塗到顏色：每條邊中間有 '+(n-2)+' 個。'];};
+function paintFig(){return v3fig('b4','<div class="lg"><span><i style="background:'+C3.s+'"></i>角：3 面</span><span><i style="background:'+C3.r+'"></i>邊的中間：2 面</span><span><i style="background:'+C3.b+'"></i>面的中間：1 面</span></div>','轉一轉，數數看每條邊上的紅色小正方體。');}
+
+/* ---------- 2D helpers for 詳解 ---------- */
+function exl(a){return '<ol class="expl">'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';}
+function gridFig(L,W,holes,u){
+ var s=Math.min(240/L,150/W,28),x0=36,y0=26,w=L*s,h=W*s,g='',i,j;
+ for(i=0;i<W;i++)for(j=0;j<L;j++)g+='<rect class="gcell" x="'+(x0+j*s).toFixed(1)+'" y="'+(y0+i*s).toFixed(1)+'" width="'+s.toFixed(1)+'" height="'+s.toFixed(1)+'"/>';
+ g+='<rect class="gout" x="'+x0+'" y="'+y0+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/>';
+ holes.forEach(function(q){g+='<rect class="ghole" x="'+(x0+q[0]*s).toFixed(1)+'" y="'+(y0+q[1]*s).toFixed(1)+'" width="'+(q[2]*s).toFixed(1)+'" height="'+(q[3]*s).toFixed(1)+'"/>'+txt((x0+(q[0]+q[2]/2)*s).toFixed(1),(y0+(q[1]+q[3]/2)*s+4).toFixed(1),q[4]||'減掉','ft bad');});
+ return '<div class="xfig">'+fig(Math.round(w+80),Math.round(h+50),g+txt(x0+w/2,y0-8,L+' '+u)+txt(x0+w+26,y0+h/2+4,W+' '+u),'方格圖')+'</div>';}
+function segFig(n,segLbl,totLbl,cls){
+ var W=Math.min(320,n*56),sw=W/n,x0=14,g='',i;
+ for(i=0;i<n;i++)g+='<rect class="seg'+(cls&&i%2?' alt':'')+'" x="'+(x0+i*sw).toFixed(1)+'" y="30" width="'+sw.toFixed(1)+'" height="22"/>';
+ g+='<path class="dim" d="M'+(x0+0.5)+' 22V27M'+(x0+sw).toFixed(1)+' 22V27M'+x0+' 24.5H'+(x0+sw).toFixed(1)+'"/>'+txt(x0,16,segLbl,'ft l');
+ g+='<path class="dim" d="M'+x0+' 64H'+(x0+W)+'M'+x0+' 59V69M'+(x0+W)+' 59V69"/>'+txt(x0+W/2,84,totLbl);
+ return '<div class="xfig">'+fig(Math.round(Math.max(W+28,260)),92,g,'長條圖')+'</div>';}
+function cupsFig(n){var g='',i,x;for(i=0;i<n;i++){x=10+i*38;g+='<path class="cup" d="M'+x+' 12H'+(x+28)+'L'+(x+24)+' 46H'+(x+4)+'Z"/>'+txt(x+14,36,''+(i+1));}return '<div class="xfig">'+fig(n*38+12,56,g,n+' 杯')+'</div>';}
+function symAx(k,extra,hit){
+ var c=[40,40],r=40,rot=0,n=0,l='';
+ if(k==='square'){n=4;rot=45;}else if(k==='eqtri'){n=3;c=[40,46];r=42;}else if(k==='pent'){n=5;c=[40,42];r=38;}else if(k==='hex'){n=6;r=38;}
+ if(n){for(var i=0;i<n;i++){var a=(rot-90+i*180/n)*Math.PI/180,dx=r*Math.cos(a),dy=r*Math.sin(a);l+='M'+(c[0]-dx).toFixed(1)+' '+(c[1]-dy).toFixed(1)+'L'+(c[0]+dx).toFixed(1)+' '+(c[1]+dy).toFixed(1);}}
+ else l={rect:'M40 12V68M4 40H76',isotri:'M40 3V73',rhombus:'M40 2V78M6 40H74',para:''}[k];
+ return symShape(k).replace('<div class="angc">','<div class="angc'+(hit?' hit':'')+'">').replace('</svg>',(l?'<path class="axl" d="'+l+'"/>':'')+'</svg>').replace('</b>','</b><small>'+AX[k]+' 條對稱軸'+(extra||'')+'</small>');}
+function mirFig(){var rows=cfg().p33.rows,half=rows[0].length,e=mirExpect(),h='<div class="mgrid" style="grid-template-columns:repeat('+(half*2)+',1fr);max-width:300px">',r,c,hl=cfg().p33.edge;
+ for(r=0;r<rows.length;r++){for(c=0;c<half;c++)h+='<span class="mc fix'+(rows[r][c]==='#'?' on':'')+(c===half-1?' edge':'')+(hl&&c===half-1?' hl':'')+'"></span>';
+  for(c=0;c<half;c++)h+='<span class="mc mi'+(e[r*half+c]?' on':'')+'"></span>';}
+ return h+'</div>';}
+function timeSegs(c){var t1=c.h1*60+c.m1,t2=c.h2*60+c.m2,cur=t1,s=[],f=function(t){return Math.floor(t/60)+':'+two(t%60);};
+ if(t1%60){var nx=(Math.floor(t1/60)+1)*60;if(nx<=t2){s.push([cur,nx]);cur=nx;}}
+ var hb=Math.floor(t2/60)*60;if(hb>cur){s.push([cur,hb]);cur=hb;}if(t2>cur)s.push([cur,t2]);
+ return s.map(function(x){return f(x[0])+' → '+f(x[1])+'：'+(x[1]-x[0])+' 分鐘';});}
+function expoParts(){var H=cfg().p42.h,r={top:0,b:0,f:0,l:0,r:0},nb=function(a,b){return (H[a]&&H[a][b])||0;};
+ H.forEach(function(row,i){row.forEach(function(x,j){r.top++;r.b+=Math.max(0,x-nb(i-1,j));r.f+=Math.max(0,x-nb(i+1,j));r.l+=Math.max(0,x-nb(i,j-1));r.r+=Math.max(0,x-nb(i,j+1));});});return r;}
+
+/* richer explanations, all levels */
+(function(){
+ var X={
+ w0:function(){var c=cfg().w0.c;return exl(['數每個圖形有幾條<b>邊</b>（直直的線）：3 條是三角形，4 條是四邊形，5 條是五邊形，6 條是六邊形。','三角形 <b>'+c[0]+'</b> 個、四邊形 <b>'+c[1]+'</b> 個（正方形、長方形、菱形都算）、五邊形 <b>'+c[2]+'</b> 個、六邊形 <b>'+c[3]+'</b> 個。','圓形沒有直的邊，不算。照順序排起來，密碼就是 '+c.join('')+'。']);},
+ p11:function(){var c=cfg().p11,g=c.angles,d=function(a){return a.map(function(x){return x+'°';}).join('、')||'沒有';};
+  if(!c.hard){var ac=g.filter(function(a){return a<90;}),ri=g.filter(function(a){return a===90;}),ob=g.filter(function(a){return a>90&&a<180;});
+   return exl(['用 90°（直角）當尺來比：比 90° 小是<b>銳角</b>，剛好 90° 是<b>直角</b>，比 90° 大、比 180° 小是<b>鈍角</b>。','銳角：'+d(ac)+'；直角：'+d(ri)+'；鈍角：'+d(ob)+'。','所以鈍角一共 <b>'+ob.length+'</b> 個。']);}
+  var used=[],pr=[],i,j;for(i=0;i<g.length;i++){if(used[i])continue;for(j=i+1;j<g.length;j++)if(!used[j]&&g[i]+g[j]===180){used[i]=used[j]=1;pr.push(g[i]+'° + '+g[j]+'°');break;}}
+  var lone=g.filter(function(x,i){return !used[i];});
+  return exl(['每個角都去找它的「搭檔」：搭檔 = 180° − 自己。例如 '+g[0]+'° 要找 180 − '+g[0]+' = '+(180-g[0])+'°。','石板上找得到的搭檔：'+pr.join('、')+'。'+(g.indexOf(90)!==g.lastIndexOf(90)?'兩個 90° 也可以配成一對。':''),(lone.length?'找不到搭檔的：'+d(lone)+'。':'每個角都找到搭檔，沒有剩下的。')+'一共 <b>'+a11()+'</b> 對。']);},
+ p12:function(){var c=cfg().p12,mins=(c.h2*60+c.m2)-(c.h1*60+c.m1),sg=timeSegs(c);
+  return exl(['先算經過幾分鐘：'+(sg.length>1?'分段算比較不會錯。<br>'+sg.join('<br>')+'<br>加起來共 '+mins+' 分鐘。':sg[0]+'。'),'分針走一圈是 60 分鐘、360°；走 15 分鐘就是 1/4 圈，剛好 1 個直角（90°）。',''+mins+' ÷ 15 = <b>'+a12()+'</b>，分針轉了 '+a12()+' 個直角（也就是 '+a12()*90+'°）。']);},
+ p13:function(){var c=cfg().p13,x=a13();
+  if(c.kind==='double')return exl(['另一個角是 '+c.a+'° 的 2 倍：'+c.a+' × 2 = '+(2*c.a)+'°。','三角形三個角加起來是 180°：已知兩個角共 '+c.a+' + '+(2*c.a)+' = '+(3*c.a)+'°。','第三個角 = 180 − '+(3*c.a)+' = <b>'+x+'°</b>。','驗算：'+c.a+' + '+(2*c.a)+' + '+x+' = 180 ✓']);
+  if(c.kind==='iso2')return exl(['把頂角當作 1 份，兩個底角各是 2 份，三個角共 1 + 2 + 2 = 5 份。','5 份是 180°，所以 1 份 = 180 ÷ 5 = 36°。','頂角就是 1 份 = <b>'+x+'°</b>，兩個底角各 72°。','驗算：36 + 72 + 72 = 180 ✓']);
+  if(c.ratio)return P.p13._explain?P.p13._explain():'';
+  return exl(['三角形三個內角加起來一定是 180°。','先把知道的兩個角加起來：'+c.a+' + '+c.b+' = '+(c.a+c.b)+'°。','第三個角 = 180 − '+(c.a+c.b)+' = <b>'+x+'°</b>。','驗算：'+c.a+' + '+c.b+' + '+x+' = 180 ✓']);},
+ p21:function(){var c=cfg().p21,r=a21();
+  if(!c.hard)return exl(['<b>周長</b>是繞庭院走一圈的長度：長 + 寬 + 長 + 寬 =（'+c.L+' + '+c.W+'）× 2 = <b>'+r.a+'</b> 公尺。','<b>面積</b>是把地面切成 1 公尺 × 1 公尺的小方格，數有幾格：一排 '+c.L+' 格，有 '+c.W+' 排，'+c.L+' × '+c.W+' = <b>'+r.b+'</b> 平方公尺。'])+gridFig(c.L,c.W,[],'公尺')+'<p class="note">每一小格就是 1 平方公尺。密碼是周長接面積：'+r.a+''+r.b+'。</p>';
+  return exl(['<b>欄杆</b>有兩圈：庭院外圍（'+c.L+' + '+c.W+'）× 2 = '+(2*(c.L+c.W))+' 公尺；水池四周 '+c.s+' × 4 = '+(4*c.s)+' 公尺。合起來 '+(2*(c.L+c.W))+' + '+(4*c.s)+' = <b>'+r.a+'</b> 公尺。','<b>石磚</b>只鋪水池以外：整個庭院 '+c.L+' × '+c.W+' = '+(c.L*c.W)+'，水池 '+c.s+' × '+c.s+' = '+(c.s*c.s)+'，'+(c.L*c.W)+' − '+(c.s*c.s)+' = <b>'+r.b+'</b> 平方公尺。'])+gridFig(c.L,c.W,[[(c.L-c.s)/2,(c.W-c.s)/2,c.s,c.s,'水池']],'公尺')+'<p class="note">紅色虛線是水池：算欄杆時要加上它的一圈，算石磚時要扣掉它的面積。</p>';},
+ p22:function(){var c=cfg().p22,x=a22();
+  if(c.k){var u=2*(1+c.k),b='',i;for(i=0;i<c.k;i++)b+='<rect class="seg" x="'+(60+i*40)+'" y="40" width="40" height="20"/>';
+   return exl(['把寬當作 1 份，長是寬的 '+c.k+' 倍，就是 '+c.k+' 份。','周長 = 長 + 寬 + 長 + 寬 = '+c.k+' + 1 + '+c.k+' + 1 = '+u+' 份。',''+u+' 份是 '+c.P+' 公尺，1 份 = '+c.P+' ÷ '+u+' = <b>'+x+'</b> 公尺，所以寬是 '+x+' 公尺（長是 '+(x*c.k)+' 公尺）。','驗算：（'+(x*c.k)+' + '+x+'）× 2 = '+c.P+' ✓'])+
+    '<div class="xfig">'+fig(60+c.k*40+20,70,txt(28,25,'寬')+'<rect class="seg alt" x="60" y="10" width="40" height="20"/>'+txt(28,55,'長')+b+txt(80,24,'1'),'份數圖')+'</div>';}
+  if(c.d){var h=c.P/2,l=x+c.d,sc=180/l;
+   return exl(['周長是「長 + 寬」的 2 倍，所以長 + 寬 = '+c.P+' ÷ 2 = '+h+' 公尺。','長比寬多 '+c.d+' 公尺。先把多出來的 '+c.d+' 拿掉：'+h+' − '+c.d+' = '+(h-c.d)+'，剩下的長和寬一樣長。','寬 = '+(h-c.d)+' ÷ 2 = <b>'+x+'</b> 公尺（長是 '+x+' + '+c.d+' = '+l+' 公尺）。','驗算：（'+l+' + '+x+'）× 2 = '+c.P+' ✓'])+
+    '<div class="xfig">'+fig(Math.round(60+l*sc+50),74,txt(28,25,'寬')+'<rect class="seg alt" x="60" y="10" width="'+(x*sc).toFixed(1)+'" height="20"/>'+txt(28,55,'長')+'<rect class="seg alt" x="60" y="40" width="'+(x*sc).toFixed(1)+'" height="20"/><rect class="ghole" x="'+(60+x*sc).toFixed(1)+'" y="40" width="'+(c.d*sc).toFixed(1)+'" height="20"/>'+txt((60+x*sc+c.d*sc/2).toFixed(1),55,''+c.d,'ft bad'),'線段圖')+'</div>';}
+  return exl(['正方形的 4 條邊一樣長，周長 = 邊長 + 邊長 + 邊長 + 邊長 = 邊長 × 4。','反過來，邊長 = 周長 ÷ 4 = '+c.P+' ÷ 4 = <b>'+x+'</b> 公尺。','驗算：'+x+' × 4 = '+c.P+' ✓']);},
+ p23:function(){var c=cfg().p23;
+  if(c.cuts){var a=c.cuts[0],b=c.cuts[1];return exl(['先把花圃補成完整的大長方形：'+c.L+' × '+c.W+' = '+(c.L*c.W)+' 平方公尺。','右上角缺 '+a[0]+' × '+a[1]+' = '+(a[0]*a[1])+'；左下角缺 '+b[0]+' × '+b[1]+' = '+(b[0]*b[1])+'。','花圃面積 = '+(c.L*c.W)+' − '+(a[0]*a[1])+' − '+(b[0]*b[1])+' = <b>'+a23()+'</b> 平方公尺。'])+gridFig(c.L,c.W,[[c.L-a[0],0,a[0],a[1]],[0,c.W-b[1],b[0],b[1]]],'公尺')+'<p class="note">也可以直接數沒有塗紅的方格，一格是 1 平方公尺。</p>';}
+  return exl(['先把 L 形補成完整的大長方形：'+c.L+' × '+c.W+' = '+(c.L*c.W)+' 平方公尺。','缺掉的角（紅色）是 '+c.c1+' × '+c.c2+' = '+(c.c1*c.c2)+' 平方公尺。','L 形面積 = '+(c.L*c.W)+' − '+(c.c1*c.c2)+' = <b>'+a23()+'</b> 平方公尺。'])+gridFig(c.L,c.W,[[c.L-c.c1,0,c.c1,c.c2]],'公尺')+'<p class="note">另一種算法：切成兩個長方形，'+(c.L-c.c1)+' × '+c.W+' = '+((c.L-c.c1)*c.W)+'，加上 '+c.c1+' × '+(c.W-c.c2)+' = '+(c.c1*(c.W-c.c2))+'，一樣是 '+a23()+'。</p>';},
+ p31:function(){var c=cfg().p31,sh=c.shapes;
+  if(c.mode==='multi')return exl(['把每個圖形沿著紅色虛線對摺，兩邊都會剛好重合；平行四邊形怎麼摺都不會重合，所以沒有對稱軸。','對稱軸不止一條的（框起來的）：'+sh.filter(function(k){return AX[k]>1;}).map(function(k){return SHN[k]+' '+AX[k]+' 條';}).join('、')+'，共 <b>'+a31()+'</b> 個。'])+'<div class="angs">'+sh.map(function(k){return symAx(k,'',AX[k]>1);}).join('')+'</div>';
+  if(c.mode==='both')return exl(['條件①：有對稱軸（紅色虛線）。平行四邊形沒有。','條件②：轉半圈（180°）會重合。三角形轉半圈會變成頭朝下，不會重合。','兩個條件都符合（框起來的）：'+sh.filter(function(k){return AX[k]>0&&ROT[k];}).map(function(k){return SHN[k];}).join('、')+'，共 <b>'+a31()+'</b> 個。'])+'<div class="angs">'+sh.map(function(k){return symAx(k,'<br>轉半圈'+(ROT[k]?'重合':'不重合'),AX[k]>0&&ROT[k]);}).join('')+'</div>';
+  return exl(['對稱軸就是對摺線，沿著它對摺兩邊會剛好重合。下面的紅色虛線就是每個圖形的對稱軸。',sh.map(function(k){return SHN[k]+' '+AX[k]+' 條';}).join(' + ')+'，加起來 <b>'+a31()+'</b> 條。'])+'<div class="angs">'+sh.map(function(k){return symAx(k);}).join('')+'</div>';},
+ p33:function(){var c=cfg().p33,rows=c.rows,half=rows[0].length;
+  if(c.edge)return exl(['鏡射的規則：左邊離鏡子第幾格，影子就在右邊離鏡子第幾格，同一列、左右顛倒。','題目只問<b>左半邊最靠近鏡子那一行</b>（框起來的那一行）：'+rows.map(function(r,i){return '第 '+(i+1)+' 列'+(r[half-1]==='#'?'有塗':'沒塗');}).join('、')+'。','有塗的共 <b>'+a33()+'</b> 格。'])+mirFig()+'<p class="note">金色是原本的左半邊，藍綠色是補好的右半邊。</p>';
+  return exl(['鏡射的規則：左邊離鏡子第幾格，影子就在右邊離鏡子第幾格，同一列、左右顛倒。','左半邊每一列塗的格數：'+rows.map(function(r,i){return '第 '+(i+1)+' 列 '+r.split('').filter(function(x){return x==='#';}).length+' 格';}).join('、')+'。','加起來共 <b>'+a33()+'</b> 格。'])+mirFig()+'<p class="note">金色是原本的左半邊，藍綠色是補好的右半邊。</p>';},
+ p41:function(){var lv=S.level;
+  if(lv==='low')return exl(['四角錐（金字塔）的<b>底面</b>是一個正方形：1 個（在最下面，要從下面看才看得到）。','<b>側面</b>是三角形，正方形底有 4 條邊，每條邊往上接一個三角形：4 個。','1 + 4 = <b>5</b> 個面。上面的立體圖可以轉一轉，數數看 1～5 號。']);
+  if(lv==='mid')return exl(['先分開數：正方體有 6 個面，四角錐有 5 個面（1 個底面 + 4 個側面）。','黏在一起時，正方體的上面和四角錐的底面貼住了（立體圖按「分開看」的紅色面），兩個都藏到裡面，看不到。','6 + 5 − 2 = <b>9</b> 個面。也可以這樣想：正方體剩 5 面，四角錐剩 4 個側面，5 + 4 = 9。']);
+  return exl(['先分開數：三角柱有 5 個面（2 個三角形底面 + 3 個長方形側面），三角錐有 4 個面（1 個底面 + 3 個側面）。','黏在一起時，三角柱的一個三角形底面和三角錐的底面貼住了（立體圖按「分開看」的紅色面），兩個都看不到。','5 + 4 − 2 = <b>7</b> 個面。也可以這樣想：三角柱剩 4 面，三角錐剩 3 個側面，4 + 3 = 7。']);},
+ p42:function(){var c=cfg().p42,H=c.h;
+  if(!c.expo)return exl(['俯視圖每一格的數字，就是那一格往上疊了幾塊。','一列一列加：'+H.map(function(r,i){return '第 '+(i+1)+' 列 '+r.join(' + ')+' = '+r.reduce(function(x,y){return x+y;},0);}).join('；')+'。','三列合起來：'+H.map(function(r){return r.reduce(function(x,y){return x+y;},0);}).join(' + ')+' = <b>'+a42()+'</b> 塊。']);
+  var e=expoParts(),f=H[0][0];
+  return exl(['<b>上面</b>：每一堆最上面都露出 1 面，有 '+e.top+' 堆，就是 '+e.top+' 面。','<b>側面</b>：每一堆往前、後、左、右看，比旁邊那一堆高幾塊，就露出幾面；靠邊緣的那一邊，旁邊當作高度 0。例如左上角那一堆高 '+f+'，左邊和後面都是邊緣，各露出 '+f+' 面。','四個方向分別加起來：後面（表格上方）'+e.b+' 面、前面（表格下方）'+e.f+' 面、左邊 '+e.l+' 面、右邊 '+e.r+' 面。','<b>底面</b>貼著地，不用塗。合計 '+e.top+' + '+e.b+' + '+e.f+' + '+e.l+' + '+e.r+' = <b>'+a42()+'</b> 面。'])+'<p class="note">上面的立體圖轉到不同方向，就能看到每一面露出來的方塊。</p>';},
+ p43:function(){var nets=cfg().p43.nets;
+  return exl(['正方體有 6 個面。折的時候，每一個面都要找到自己的位置，不能有兩個面疊在一起，也不能有空著的位置。',nets.map(function(k,i){return String.fromCharCode(65+i)+'：'+(folds(NETS[k])?'能':'<span style="color:var(--bad)">不能</span>');}).join('；')+'。能折成正方體的有 <b>'+a43()+'</b> 張。','常見的判斷：一排 4 個、上下各接 1 個的（1-4-1 型）都能折；2 × 3 擠在一起的、一排 5 個以上的、或 4 個圍成「田」字的都不能折。用上面的立體圖一張一張折折看！']);},
+ p51:function(){var c=cfg().p51;
+  if(c.len){var u=c.cubit*50;return exl(['每塊石板 '+c.cubit+' 腕尺，1 腕尺 = 50 公分，所以每塊 '+c.cubit+' × 50 = '+u+' 公分。','走道 '+c.len+' 公尺，1 公尺 = 100 公分，所以走道 '+c.len+' × 100 = '+(c.len*100)+' 公分。','單位一樣才能除：'+(c.len*100)+' ÷ '+u+' = <b>'+a51()+'</b> 塊。'])+segFig(a51(),'每塊 '+u+' 公分',c.len+' 公尺 = '+(c.len*100)+' 公分',1);}
+  return exl(['1 腕尺是 50 公分，'+c.cub+' 腕尺就是 '+c.cub+' 個 50 公分：'+c.cub+' × 50 = '+(c.cub*50)+' 公分。','100 公分 = 1 公尺，'+(c.cub*50)+' 公分 ÷ 100 = <b>'+a51()+'</b> 公尺。'])+segFig(c.cub,'1 腕尺 = 50 公分',c.cub+' 腕尺 = '+(c.cub*50)+' 公分 = '+a51()+' 公尺',1);},
+ p52:function(){var c=cfg().p52;
+  if(c.real){return exl([(c.real!==+c.realTxt.replace(/\D.*$/,'')?'先把距離換成公尺：'+c.realTxt.split('（')[0]+' = '+c.real+' 公尺。':'實際距離是 '+c.real+' 公尺。'),'比例尺：地圖上每 1 公分代表 '+c.per+' 公尺。要畫幾公分，就是看 '+c.real+' 公尺裡有幾個 '+c.per+' 公尺。',c.real+' ÷ '+c.per+' = <b>'+a52()+'</b> 公分。'])+segFig(a52(),'圖上 1 公分 = '+c.per+' 公尺','圖上 '+a52()+' 公分 = 實際 '+c.real+' 公尺',1);}
+  return exl(['比例尺：圖上 1 公分代表實際 '+c.per+' 公尺。','圖上 '+c.cm+' 公分就是 '+c.cm+' 個 1 公分，每 1 公分都是 '+c.per+' 公尺。',c.cm+' × '+c.per+' = <b>'+a52()+'</b> 公尺。'])+segFig(c.cm,'1 公分 = '+c.per+' 公尺','圖上 '+c.cm+' 公分 = 實際 '+a52()+' 公尺',1);},
+ p53:function(){var c=cfg().p53;
+  if(c.cap)return exl(['先把單位都換成毫升：'+c.capTxt+' = '+c.cap+' 毫升（1 公升 = 1000 毫升）。','水桶裡已經有 '+c.have+' 毫升，還差 '+c.cap+' − '+c.have+' = '+(c.cap-c.have)+' 毫升。','每杯 '+c.cup+' 毫升：'+(c.cap-c.have)+' ÷ '+c.cup+' = <b>'+a53()+'</b> 杯。','驗算：'+c.have+' + '+c.cup+' × '+a53()+' = '+c.cap+' ✓'])+cupsFig(a53());
+  return exl([c.tl+' = '+c.total+' 毫升（1 公升 = 1000 毫升）。','每杯 '+c.cup+' 毫升，'+c.total+' ÷ '+c.cup+' = <b>'+a53()+'</b> 杯。','驗算：'+c.cup+' × '+a53()+' = '+c.total+' ✓'])+cupsFig(a53());},
+ pf:function(){var R=pyrRows(),h='',i;for(i=R.length-1;i>=0;i--)h+='<div'+(i===R.length-1?' class="top"':'')+'>'+R[i].map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>';
+  return exl(['照規則卡把碎片放進底層：角度 '+R[0][0]+'、面積 '+R[0][1]+'、對稱軸 '+R[0][2]+'、體積 '+R[0][3]+'、長度 '+R[0][4]+'。','每一格 = 下面相鄰兩格相加，例如 '+R[0][0]+' + '+R[0][1]+' = '+R[1][0]+'。','一層一層往上算，最上面是 <b>'+topOf()+'</b>。'])+'<div class="pyx">'+h+'</div>';}
+ };
+ Object.keys(X).forEach(function(id){P[id].explain=X[id];});
+ P.p41.solvedFig=solidFig;
+ P.p43.solvedFig=netFig;
+})();
+var BX={
+ b1:function(){var n=S.level==='high'?12:6,t=(n-2)*180;return exl(['正 '+n+' 邊形的內角和 =（'+n+' − 2）× 180° = '+t+'°。（從一個頂點畫對角線，可以切成 '+(n-2)+' 個三角形，每個 180°。）','正多邊形每個內角都一樣大：'+t+' ÷ '+n+' = <b>'+(t/n)+'°</b>。']);},
+ b2:function(){var P2=S.level==='high'?40:24,h=P2/2,l=[],i;for(i=1;i<=h/2;i++)l.push(i+' × '+(h-i)+' = '+(i*(h-i)));return exl(['周長 '+P2+' 公尺，長 + 寬 = '+P2+' ÷ 2 = '+h+' 公尺。','列出所有整數的組合：'+l.join('、')+'。','長和寬越接近，面積越大；'+(h/2)+' × '+(h/2)+'（正方形）最大，是 <b>'+(h*h/4)+'</b> 平方公尺。']);},
+ b3:function(){return S.level==='high'?exl(['上下對稱：沿橫線對摺會重合的有 B、C、D、H、I、O、X。','左右對稱：沿直線對摺會重合的有 H、I、O、X。（B、C、D 左右不對稱，F 兩種都不是。）','兩種都符合：H、I、O、X，共 <b>4</b> 個。']):exl(['想像在字母中間畫一條橫線，上下對摺。','會重合的有 B、C、D、E、H，共 <b>5</b> 個。','A 是左右對稱（直線），不是上下對稱；F、G 兩種都不是。']);},
+ b4:function(){var n=S.level==='high'?4:3;return exl(['塗到 3 面的是 8 個角；塗到 2 面的在「邊的中間」；塗到 1 面的在「面的中間」。','正方體有 12 條邊，每條邊上有 '+n+' 個小正方體，扣掉兩端的角，中間剩 '+n+' − 2 = '+(n-2)+' 個。','12 × '+(n-2)+' = <b>'+12*(n-2)+'</b> 個。']);},
+ b5:function(){var h=S.level==='high',L=h?500:200,W=h?400:100;return exl(['1 公頃 = 100 × 100 = 10000 平方公尺。','土地面積 = '+L+' × '+W+' = '+(L*W)+' 平方公尺。',(L*W)+' ÷ 10000 = <b>'+(L*W/10000)+'</b> 公頃。（也可以想成：長有 '+(L/100)+' 個 100 公尺，寬有 '+(W/100)+' 個，'+(L/100)+' × '+(W/100)+' = '+(L*W/10000)+' 塊 1 公頃。）']);}
+};
 function pairFig(a,b,i){
  var rd=function(z){return z*Math.PI/180;},vx=70,vy=62,L=52,r=20,ex=vx+L*Math.cos(rd(a)),ey=vy-L*Math.sin(rd(a)),ax=vx+r*Math.cos(rd(a)),ay=vy-r*Math.sin(rd(a)),r2=14,bx=vx+r2*Math.cos(rd(a)),by=vy-r2*Math.sin(rd(a)),d=(i*0.5).toFixed(1);
  var arcA=a===90?'<path class="pa-a" d="M'+(vx+11)+' '+vy+'V'+(vy-11)+'H'+vx+'"/>':'<path class="pa-a" d="M'+(vx+r)+' '+vy+'A'+r+' '+r+' 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'"/>';
@@ -1115,7 +1351,7 @@ function lockCard(id){
 }
 function bonusCard(id){
  var b=B[id];
- if(S.bonus[id])return '<section class="card solved"><span class="check">✓</span><div><h3>選修加分題</h3><p>答對了，+2 分</p></div></section>';
+ if(S.bonus[id])return '<section class="card solved"><span class="check">✓</span><div><h3>選修加分題</h3><p>答對了，+2 分</p>'+(id==='b4'?paintFig():'')+(BX[id]?'<details><summary>看詳解</summary><p class="note">'+dyn(b.q)+'</p>'+BX[id]()+'</details>':'')+'</div></section>';
  var h='<section class="card bonus" data-puz="'+id+'"><header><h3>選修加分題（+2 分）</h3><span class="tag">可跳過</span></header><p>'+dyn(b.q)+'</p><div class="row">'+inp(id,'a','','答案');
  if(b.n===2)h+=inp(id,'b','','答案');
  return h+'<button class="btn ghost" data-act="submit-b" data-id="'+id+'">送出</button></div><div class="fb" role="status" aria-live="polite"></div></section>';
@@ -1372,6 +1608,11 @@ function showFinale(cb){
  at(41500,close);
 }
 var ACT={
+ v3rot:function(id,v){V3S[id].yaw+=(+v)*Math.PI/6;v3draw(id);},
+ v3flip:function(id){V3S[id].low=!V3S[id].low;v3draw(id);},
+ v3sep:function(id){V3S[id].sep=!V3S[id].sep;v3draw(id);},
+ v3net:function(id,v){V3S[id].net=+v;V3S[id].t=0;v3draw(id);v3play(id);},
+ v3fold:function(id){v3play(id);},
  stkrot:function(id,v,b){STK_ROT=(STK_ROT+(+v)+4)%4;var f=b.closest('.stk');if(f)f.querySelector('.stk-v').innerHTML=stkSvg(cfg().p42.h,STK_ROT);},
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
  pause:function(){S.running=!S.running;last=Date.now();render();},

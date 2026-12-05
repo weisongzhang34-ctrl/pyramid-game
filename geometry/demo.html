@@ -354,6 +354,20 @@ body:has(#story) #demoBtn,body:has(#story) #wbBtn{display:none}
 .wb-c{flex:1;min-height:0;position:relative;background:#101d3d}
 .wb-c.grid{background-image:linear-gradient(rgba(240,228,198,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(240,228,198,.12) 1px,transparent 1px);background-size:40px 40px}
 #wbc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+/* split screen: game on the left, whiteboard on the right (portrait phones: game on top, whiteboard below) */
+#wb{left:auto;width:50vw;border-left:2px solid var(--gold-d);box-shadow:-6px 0 20px rgba(0,0,0,.35)}
+body.wb-on{padding-right:calc(50vw + 12px)}
+body.wb-on #demo{right:50vw}
+.wb-bar button{min-height:38px;min-width:38px;padding:0 10px}
+.wb-bar .sw{width:38px}
+.wb-bar>*{order:3}.wb-bar .ttl{order:0;flex:1 1 auto}.wb-bar .x{order:1}.wb-bar::before{content:'';order:2;flex-basis:100%;height:0}
+@media (max-width:599px) and (orientation:portrait){
+ #wb{top:auto;width:auto;left:0;height:50vh;height:50dvh;border-left:0;border-top:2px solid var(--gold-d);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+ #wb .wb-bar{padding-top:6px}
+ body.wb-on{padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(50vh + 16px);padding-bottom:calc(50dvh + 16px)}
+ body.wb-on #demo{right:0;bottom:50dvh;max-height:45dvh}
+ body.wb-on #demoBtn{bottom:calc(50vh + 12px);bottom:calc(50dvh + 12px)}
+}
 
 /* fragment fly */
 .sc-piece{transform-origin:150px 110px;opacity:0;animation:pieceIn .9s 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
@@ -1220,7 +1234,7 @@ function solve(id,how){if(S.solved[id])return;S.solved[id]=how;render();if(how==
 var WB={strokes:{},grid:false,color:'#F0E4C6',w:3,eraser:false,drawing:null},wbEl=null,wbCv=null,wbCx=null;
 var WBC=[['#F0E4C6','白色'],['#E3B455','金色'],['#55C7B9','青綠'],['#EE8274','紅色'],['#8FB4FF','藍色']];
 var wbBtn=document.createElement('button');wbBtn.id='wbBtn';wbBtn.type='button';wbBtn.hidden=true;wbBtn.innerHTML='<span aria-hidden="true">✎</span>小白板';document.body.appendChild(wbBtn);
-function wbSync(){wbBtn.hidden=STAGES.indexOf(S.stage)<0;if(wbBtn.hidden&&wbEl&&!wbEl.hidden)wbClose();}
+function wbSync(){var off=STAGES.indexOf(S.stage)<0,open=wbEl&&!wbEl.hidden;if(off&&open){wbClose();return;}wbBtn.hidden=off||open;if(open&&wbEl.dataset.st!==S.stage){wbEl.dataset.st=S.stage;document.getElementById('wbTtl').textContent='小白板・'+STEPLBL[S.stage];wbDraw();}}
 function wbList(){return WB.strokes[S.stage]||(WB.strokes[S.stage]=[]);}
 function wbBuild(){
  wbEl=document.createElement('div');wbEl.id='wb';wbEl.hidden=true;wbEl.setAttribute('role','dialog');wbEl.setAttribute('aria-label','小白板');
@@ -1255,8 +1269,8 @@ function wbSeg(st,i){var r=wbCv.getBoundingClientRect(),a=st.p[i],b=st.p[i+1]||s
  wbCx.save();wbCx.globalCompositeOperation=st.e?'destination-out':'source-over';wbCx.strokeStyle=st.c;wbCx.fillStyle=st.c;wbCx.lineWidth=st.w;wbCx.lineCap='round';wbCx.lineJoin='round';
  wbCx.beginPath();wbCx.moveTo(a[0]*r.width,a[1]*r.height);wbCx.lineTo(b[0]*r.width,b[1]*r.height);wbCx.stroke();wbCx.restore();}
 function wbDraw(){var r=wbCv.getBoundingClientRect();wbCx.clearRect(0,0,r.width,r.height);wbList().forEach(function(st){for(var i=0;i<Math.max(1,st.p.length-1);i++)wbSeg(st,i);});}
-function wbOpen(){if(!wbEl)wbBuild();document.getElementById('wbTtl').textContent='小白板・'+STEPLBL[S.stage];wbEl.hidden=false;wbMark();wbFit();wbDraw();wbBtn.hidden=true;}
-function wbClose(){wbEl.hidden=true;WB.drawing=null;wbSync();}
+function wbOpen(){if(!wbEl)wbBuild();document.getElementById('wbTtl').textContent='小白板・'+STEPLBL[S.stage];wbEl.hidden=false;wbEl.dataset.st=S.stage;document.body.classList.add('wb-on');wbMark();wbFit();wbDraw();wbBtn.hidden=true;}
+function wbClose(){wbEl.hidden=true;document.body.classList.remove('wb-on');WB.drawing=null;wbSync();}
 wbBtn.addEventListener('click',wbOpen);
 
 

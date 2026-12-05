@@ -369,6 +369,16 @@ body.wb-on #demo{right:50vw}
  body.wb-on #demoBtn{bottom:calc(50vh + 12px);bottom:calc(50dvh + 12px)}
 }
 
+/* stacked cubes 3D */
+.stk{margin:12px auto;max-width:380px;text-align:center}
+.stk svg{width:100%;height:auto;display:block;background:var(--night);border:1px solid var(--line);border-radius:12px}
+.stk .stk-t{fill:#E3B455;stroke:#0D1730;stroke-width:1.2;stroke-linejoin:round}
+.stk .stk-l{fill:#B98D3C;stroke:#0D1730;stroke-width:1.2;stroke-linejoin:round}
+.stk .stk-r{fill:#8A6527;stroke:#0D1730;stroke-width:1.2;stroke-linejoin:round}
+.stk .stk-f{fill:rgba(85,199,185,.12);stroke:var(--turq);stroke-width:1;stroke-dasharray:3 3}
+.stk .stk-n{fill:#0D1730;font:700 11px var(--f-n);text-anchor:middle}
+.stk .row{justify-content:center;margin:6px 0 0}
+.stk figcaption{font-size:.85rem;color:var(--mute);margin-top:4px}
 /* fragment fly */
 .sc-piece{transform-origin:150px 110px;opacity:0;animation:pieceIn .9s 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
 .sc-piece .tri{fill:var(--gold);stroke:var(--sand);stroke-width:3;stroke-linejoin:round}
@@ -663,6 +673,22 @@ function a53(){var c=cfg().p53;if(c.cap)return (c.cap-c.have)/c.cup;return c.tot
 /* drawing helpers */
 var ROTT=null,ROTK=0;
 function rotShape(n,step,cls){var i,s='';if(n<=8)return '<polygon class="'+cls+'" points="'+polyPts(n,48,60,60,n===4?45:0)+'"/>';for(i=0;i<n;i++)s+='<ellipse class="'+cls+'" cx="60" cy="31" rx="'+(n>16?3.8:5)+'" ry="19" transform="rotate('+(i*step)+' 60 60)"/>';return s;}
+function stkSvg(H,k){
+ var i,j,t;for(t=0;t<(k||0);t++){var n=H.length,m=H[0].length,R=[];for(i=0;i<m;i++){R.push([]);for(j=0;j<n;j++)R[i].push(H[n-1-j][i]);}H=R;}
+ var s=26,a=s*0.866,b=s*0.5,pts=[],P=function(X,Y,Z){var p=[(X-Y)*a,(X+Y)*b-Z*s];pts.push(p);return p;},poly=function(c,q){return '<polygon class="'+c+'" points="'+q.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';};
+ var rows=H.length,cols=H[0].length,g='',cubes=[];
+ g+=poly('stk-f',[P(0,0,0),P(cols,0,0),P(cols,rows,0),P(0,rows,0)]);
+ for(i=0;i<rows;i++)for(j=0;j<cols;j++)for(t=0;t<H[i][j];t++)cubes.push([j,i,t]);
+ cubes.sort(function(u,v){return (u[0]+u[1])-(v[0]+v[1])||u[2]-v[2];});
+ cubes.forEach(function(c){var x=c[0],y=c[1],z=c[2];
+  g+=poly('stk-l',[P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)]);
+  g+=poly('stk-r',[P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)]);
+  g+=poly('stk-t',[P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)]);
+  if(z===H[y][x]-1){var q=P(x+.5,y+.5,z+1);g+='<text class="stk-n" x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+H[y][x]+'</text>';}});
+ var x0=Math.min.apply(null,pts.map(function(p){return p[0];}))-8,x1=Math.max.apply(null,pts.map(function(p){return p[0];}))+8,y0=Math.min.apply(null,pts.map(function(p){return p[1];}))-8,y1=Math.max.apply(null,pts.map(function(p){return p[1];}))+8;
+ return '<svg viewBox="'+x0.toFixed(1)+' '+y0.toFixed(1)+' '+(x1-x0).toFixed(1)+' '+(y1-y0).toFixed(1)+'" role="img" aria-label="方塊堆疊的立體圖">'+g+'</svg>';}
+var STK_ROT=0;
+function stackFig(){return '<figure class="stk"><div class="stk-v">'+stkSvg(cfg().p42.h,STK_ROT)+'</div><div class="row"><button type="button" class="btn ghost mini" data-act="stkrot" data-v="-1">↺ 向左轉</button><button type="button" class="btn ghost mini" data-act="stkrot" data-v="1">向右轉 ↻</button></div><figcaption>立體圖：方塊上的數字是那一堆的高度。轉一轉，從不同方向觀察。</figcaption></figure>';}
 function rotFig(){var c=cfg().p32,step=c.angle||360/c.n,n=360/step,a0=n<=8?((n===4?45:0)-90)*Math.PI/180:-Math.PI/2,r0=n<=8?48:12,mx=60+r0*Math.cos(a0),my=60+r0*Math.sin(a0);
  clearTimeout(ROTT);ROTT=setTimeout(rotPlay,400);
  return '<div class="rotfig"><svg viewBox="0 0 120 120" role="img" aria-label="旋轉動畫：每轉 '+step+' 度重合一次"><g class="gh" id="rotGh">'+rotShape(n,step,'')+'</g><g class="rg" id="rotG">'+rotShape(n,step,'ff')+(n<=8?'<circle class="mk" cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5"/>':'<ellipse class="mk" cx="60" cy="31" rx="'+(n>16?3.8:5)+'" ry="19"/>')+'</g><circle cx="60" cy="60" r="3" fill="var(--gold)"/></svg>'+
@@ -890,11 +916,11 @@ var P={
   hints:function(){return ['先想一想這個立體長什麼樣子。','角柱有上下兩個底面；角錐只有一個底面。','把底面和側面分開來數。'];},
   body:function(){return '<p>方尖碑旁邊堆著各種立體石塊。</p><div class="idea">'+cfg().p41.q+'</div><div class="row">'+inp('p41','a','','幾個')+'</div>';},
   check:function(v){return v.a===''+a41();}},
- p42:{title:'堆疊的方塊',min:10,
+ p42:{title:'堆疊的方塊',min:10,solvedFig:stackFig,
   done:function(){return '共 '+a42()+' 塊方塊，得到數字 '+a42();},
   explain:function(){return '把每一格的數字加起來：'+cfg().p42.h.map(function(r){return r.join(' + ');}).join(' + ')+' = '+a42()+'。';},
   hints:function(){return ['每一格的數字，是那一格疊了幾塊。','一列一列加，先算每一列的小計。','再把每一列的小計加起來。'];},
-  body:function(){var h=cfg().p42.h;return '<p>工匠把小方塊堆成一座小金字塔。下面是從<b>正上方</b>往下看的樣子，每一格的數字是那一格疊了幾塊方塊。一共用了幾塊方塊？</p><div style="overflow-x:auto"><table class="tbl hm">'+h.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+x+'</td>';}).join('')+'</tr>';}).join('')+'</table></div><div class="row">'+inp('p42','a','','幾塊')+'</div>';},
+  body:function(){var h=cfg().p42.h;return '<p>工匠把小方塊堆成一座小金字塔。下面是從<b>正上方</b>往下看的樣子，每一格的數字是那一格疊了幾塊方塊。一共用了幾塊方塊？</p><div style="overflow-x:auto"><table class="tbl hm">'+h.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+x+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'+stackFig()+'<div class="row">'+inp('p42','a','','幾塊')+'</div>';},
   check:function(v){return v.a===''+a42();}},
  p43:{title:'展開圖',min:10,
   done:function(){return a43()+' 個能折成正方體，得到數字 '+a43();},
@@ -981,7 +1007,7 @@ var HP={
   done:function(){return '要塗 '+a42()+' 個面，得到數字 '+a42();},
   explain:function(){return '每個方塊堆的<b>上面</b>各 1 面（共 '+cfg().p42.h.reduce(function(s,r){return s+r.length;},0)+' 面），再加上四個側面中露出來的面：每個方向，比旁邊（或場地外，高度 0）高出幾塊，就露出幾面。全部加起來是 '+a42()+' 面。';},
   hints:function(){return ['要塗的面有：每一堆的上面，和四周露出來的側面（底面不用）。','上面：有幾格就是幾面。','側面：看每一堆往前後左右四個方向，比鄰居高幾塊，就露出幾面；邊緣外面當作高度 0。'];},
-  body:function(){return '<p>工匠把小方塊堆成一座小金字塔。下面是從<b>正上方</b>往下看的樣子，每一格的數字是那一格疊了幾塊方塊。現在要把整座金字塔<b>露在外面的面</b>（上面和四周的側面，<b>底面不用</b>）全部塗上顏料，一共要塗幾個小方塊的面？</p>'+P.p42._body().match(/<div style="overflow-x:auto">[\s\S]*?<\/table><\/div>/)[0]+'<div class="row">'+inp('p42','a','','幾面')+'</div>';}},
+  body:function(){return '<p>工匠把小方塊堆成一座小金字塔。下面是從<b>正上方</b>往下看的樣子，每一格的數字是那一格疊了幾塊方塊。現在要把整座金字塔<b>露在外面的面</b>（上面和四周的側面，<b>底面不用</b>）全部塗上顏料，一共要塗幾個小方塊的面？</p>'+P.p42._body().match(/<div style="overflow-x:auto">[\s\S]*?<\/table><\/div>/)[0]+stackFig()+'<div class="row">'+inp('p42','a','','幾面')+'</div>';}},
  p51:{title:'腕尺石板',
   done:function(){return '要 '+a51()+' 塊，得到數字 '+a51();},
   explain:function(){var c=cfg().p51;return c.cubit+' 腕尺 = '+(c.cubit*50)+' 公分；'+c.len+' 公尺 = '+(c.len*100)+' 公分；'+(c.len*100)+' ÷ '+(c.cubit*50)+' = '+a51()+' 塊。';},
@@ -1346,6 +1372,7 @@ function showFinale(cb){
  at(41500,close);
 }
 var ACT={
+ stkrot:function(id,v,b){STK_ROT=(STK_ROT+(+v)+4)%4;var f=b.closest('.stk');if(f)f.querySelector('.stk-v').innerHTML=stkSvg(cfg().p42.h,STK_ROT);},
  start:function(){var t=$('#team');S.team=t?t.value.trim():'';var r=document.querySelector('input[name=lvl]:checked');S.level=r?r.value:'mid';S.stage='warm';S.running=true;S.elapsed=0;last=Date.now();render();window.scrollTo(0,0);},
  pause:function(){S.running=!S.running;last=Date.now();render();},
  go:function(id,v){var fin=(v==='end'&&S.stage==='final');S.stage=v;S.confirmP=null;render();window.scrollTo(0,0);if(fin&&!finEl)showFinale(function(){playScene('end');});else if(SCN[v])playScene(v,(v==='g2'&&!S.seen2)?function(){S.seen2=true;save();showBoxIntro();}:null);},
